@@ -1,0 +1,619 @@
+<!-- ================= AUTH PORTAL (SIGN IN / CREATE ACCOUNT / FORGOT PASSWORD) ================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERODUA Resource Centre | Contributor Dashboard</title>
+
+<style>
+:root {
+    --navy: #14234b;
+    --navy-hover: #243763;
+    --navy-card: #22355e;
+    --red: #df2029;
+    --red-dark: #b91720;
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --text: #14213d;
+    --muted: #65758f;
+    --border: #dde4ec;
+    --sidebar-w: 248px;
+    --sidebar-collapsed-w: 74px;
+    --shadow-sm: 0 1px 4px rgba(20, 33, 61, 0.05);
+    --shadow-lg: 0 22px 55px rgba(15, 25, 45, 0.24);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { max-width: 100%; overflow-x: hidden; font-family: Arial, Helvetica, sans-serif; color: var(--text); background: var(--bg); font-size: 14px; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+
+/* AUTH PORTAL */
+.auth-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: linear-gradient(135deg, #0e1938 0%, #14234b 60%, #1e3266 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.auth-overlay.hidden { display: none; }
+.auth-card { width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 28px; box-shadow: var(--shadow-lg); }
+.auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef2f7; padding: 4px; border-radius: 11px; margin-bottom: 16px; }
+.auth-tab { border: 0; background: transparent; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.auth-tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.auth-error { background: #fff2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 12px; display: none; line-height: 1.45; }
+.auth-error.show { display: block; }
+.auth-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 12px; display: none; line-height: 1.45; }
+.auth-success.show { display: block; }
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 48px; }
+.pass-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; }
+.auth-forgot-row { display: flex; justify-content: flex-end; margin: -4px 0 14px; }
+.auth-forgot-row button, .auth-switch button { border: 0; background: transparent; color: var(--red); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.auth-forgot-row button:hover, .auth-switch button:hover { text-decoration: underline; }
+.auth-switch { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.page-header .eyebrow { color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 5px; }
+.page-header h1 { font-size: clamp(21px, 2vw, 26px); color: #13213c; margin-bottom: 4px; }
+.page-header p { color: var(--muted); font-size: 14px; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid #d6deea; background: #fff; padding: 9px 14px; border-radius: 10px; font-size: 13px; color: #17233d; font-weight: 600; box-shadow: var(--shadow-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: transform 0.15s, background-color 0.2s; }
+.btn:hover:not(:disabled) { background: #f8fafc; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+.btn.primary:hover:not(:disabled) { background: var(--red-dark); }
+.btn.danger-outline { color: var(--red); border-color: #f3c2c5; }
+.btn.danger-outline:hover { background: #fff5f5; }
+
+.tab-strip { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #e9eef5; padding: 4px; border-radius: 12px; margin-bottom: 16px; max-width: 100%; }
+.tab-btn { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #53637d; cursor: pointer; }
+.tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 25, 45, 0.58); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+.modal-backdrop.show { display: flex; }
+.modal { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: var(--shadow-lg); }
+.modal.modal-lightbox { max-width: 900px; padding: 0; overflow: hidden; }
+.lightbox-grid { display: grid; grid-template-columns: 1.45fr 1fr; min-height: 440px; max-height: 90dvh; }
+.lightbox-media { position: relative; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 260px; }
+.lightbox-media img { width: 100%; height: 100%; max-height: 85dvh; object-fit: cover; }
+.lb-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.9); color: var(--text); font-size: 16px; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.lb-arrow.prev { left: 12px; }
+.lb-arrow.next { right: 12px; }
+.lb-counter { position: absolute; bottom: 12px; left: 12px; background: rgba(15,23,42,0.78); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 12px; }
+.lightbox-side { padding: 20px; display: flex; flex-direction: column; overflow-y: auto; }
+.lb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.tag-chip { background: #f1f5f9; color: #475569; font-size: 11px; padding: 4px 9px; border-radius: 10px; }
+.lb-uploader { background: #f5f7fb; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.lb-meta-table { display: grid; grid-template-columns: 110px 1fr; gap: 7px 10px; font-size: 12px; margin-bottom: 16px; }
+.lb-meta-table span:nth-child(odd) { color: var(--muted); }
+.lb-meta-table span:nth-child(even) { font-weight: 600; text-align: right; word-break: break-word; }
+.lb-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.lb-notice { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.45; }
+
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+.modal-head h3 { font-size: 18px; margin-bottom: 3px; }
+.modal-head p { font-size: 12px; color: var(--muted); }
+.modal-close { border: 0; background: transparent; width: 30px; height: 30px; border-radius: 50%; font-size: 20px; color: var(--muted); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+.modal-close:hover { background: #f1f5f9; color: var(--text); }
+
+.form-field { margin-bottom: 13px; }
+.form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.form-field input, .form-field select, .form-field textarea { width: 100%; padding: 9px 12px; border: 1px solid #d5dde7; border-radius: 10px; font-size: 13px; background: #fff; color: var(--text); }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--red); }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cover-box { border: 1px solid var(--border); background: #f7f9fc; border-radius: 12px; height: 170px; display: grid; place-items: center; color: var(--muted); overflow: hidden; margin-bottom: 10px; }
+.cover-box img { width: 100%; height: 100%; object-fit: cover; }
+.info-note { background: #f4f7fa; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); margin-bottom: 13px; }
+.dropzone { border: 2px dashed #d5dde7; border-radius: 14px; background: #fafbfd; padding: 26px 16px; text-align: center; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.dropzone:hover, .dropzone.dragover { border-color: var(--red); background: #fff6f6; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 2500; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px); }
+.toast { background: #14234b; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); }
+.context-menu { position: fixed; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 6px; min-width: 165px; z-index: 1300; display: none; }
+.context-menu.show { display: block; }
+.context-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 13px; cursor: pointer; color: var(--text); }
+.context-menu button:hover { background: #f3f6fa; }
+.context-menu button.danger { color: var(--red); }
+
+@media (max-width: 1200px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts, .bottom, .categories-layout { grid-template-columns: 1fr; }
+    .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .sidebar { width: var(--sidebar-w); transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main, .main.expanded { margin-left: 0; }
+    .search kbd { display: none; }
+}
+@media (max-width: 780px) {
+    .lightbox-grid { grid-template-columns: 1fr; max-height: 92dvh; overflow-y: auto; }
+    .album-hero { flex-direction: column; align-items: stretch; }
+    .album-hero img { width: 100%; height: 180px; }
+}
+@media (max-width: 700px) {
+    .topbar { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+    .crumb { order: 1; max-width: calc(100% - 110px); }
+    .righttop { order: 2; margin-left: auto; }
+    .search { order: 3; flex: 1 1 100%; max-width: 100%; }
+    .demo, .profile-info { display: none; }
+    .cat-cards-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .album-grid { grid-template-columns: 1fr; }
+    .photo-card img { height: 120px; }
+    .form-row-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+    .stats { grid-template-columns: 1fr; }
+    .buttons { width: 100%; }
+    .buttons .btn { flex: 1; justify-content: center; }
+}
+</style>
+</head>
+
+<body>
+
+    <!-- ================= AUTH PORTAL (SIGN IN / CREATE ACCOUNT / FORGOT PASSWORD) ================= -->
+<div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div>
+                <h2 style="font-size:19px;color:var(--text);">PERODUA</h2>
+                <p style="font-size:12px;color:var(--muted);">Resource Centre · Contributor Portal</p>
+            </div>
+        </div>
+
+        <div class="auth-tabs" id="authTabs">
+            <button type="button" class="auth-tab active" data-auth-view="signin">Sign In</button>
+            <button type="button" class="auth-tab" data-auth-view="signup">Create Account</button>
+        </div>
+
+        <h3 id="authHeading" style="font-size:18px;margin-bottom:4px;">Sign in to your account</h3>
+        <p id="authSubheading" style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Access albums, upload photos, and manage your media.</p>
+
+        <div class="auth-error" id="authError"></div>
+        <div class="auth-success" id="authSuccess"></div>
+
+        <!-- VIEW 1: SIGN IN -->
+        <form id="signInForm">
+            <div class="form-field">
+                <label for="loginEmail">Email</label>
+                <input id="loginEmail" type="email" placeholder="daniel.lim@perodua.com.my" required>
+            </div>
+            <div class="form-field">
+                <label for="loginPass">Password</label>
+                <div class="pass-wrap">
+                    <input id="loginPass" type="password" placeholder="Enter your password" required>
+                    <button type="button" class="pass-toggle" data-toggle-pass="loginPass">Show</button>
+                </div>
+            </div>
+            <div class="auth-forgot-row">
+                <button type="button" id="openForgotBtn">Forgot password?</button>
+            </div>
+            <button class="btn primary" id="loginBtn" type="submit" style="width:100%;justify-content:center;padding:11px;">Sign In</button>
+        </form>
+
+        <!-- VIEW 2: CREATE ACCOUNT -->
+        <form id="signUpForm" style="display:none;">
+            <div class="form-field">
+                <label for="regName">Full Name</label>
+                <input id="regName" type="text" placeholder="e.g. Daniel Lim" required>
+            </div>
+            <div class="form-field">
+                <label for="regDept">Department</label>
+                <select id="regDept">
+                    <option value="Corporate Communications">Corporate Communications</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Publications">Publications</option>
+                    <option value="Human Resources">Human Resources</option>
+                    <option value="Manufacturing">Manufacturing</option>
+                    <option value="Training Academy">Training Academy</option>
+                    <option value="Information Technology">Information Technology</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="regEmail">Work Email</label>
+                <input id="regEmail" type="email" placeholder="name@perodua.com.my" required>
+            </div>
+            <div class="form-row-2">
+                <div class="form-field">
+                    <label for="regPass">Password</label>
+                    <div class="pass-wrap">
+                        <input id="regPass" type="password" placeholder="Min 6 chars" minlength="6" required>
+                        <button type="button" class="pass-toggle" data-toggle-pass="regPass">Show</button>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="regPassConfirm">Confirm</label>
+                    <div class="pass-wrap">
+                        <input id="regPassConfirm" type="password" placeholder="Re-enter" minlength="6" required>
+                        <button type="button" class="pass-toggle" data-toggle-pass="regPassConfirm">Show</button>
+                    </div>
+                </div>
+            </div>
+            <p style="font-size:11.5px;color:var(--muted);margin:-4px 0 12px;">New accounts register with the <strong>Contributor</strong> role.</p>
+            <button class="btn primary" id="regBtn" type="submit" style="width:100%;justify-content:center;padding:11px;">Create Contributor Account</button>
+        </form>
+
+        <!-- VIEW 3: FORGOT PASSWORD -->
+        <form id="forgotForm" style="display:none;">
+            <div class="form-field">
+                <label for="resetEmail">Registered Email</label>
+                <input id="resetEmail" type="email" placeholder="Enter your email address" required>
+            </div>
+            <button class="btn primary" id="resetBtn" type="submit" style="width:100%;justify-content:center;padding:11px;">Send Password Reset Link</button>
+            <div class="auth-switch">
+                Remembered your password? <button type="button" id="backToSignInBtn">Back to Sign In</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script type="module">
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ======================================
+// 1. FIREBASE CONFIGURATION
+// ======================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDYUp9W3MKG9Q8lbBTbA479F22cZFUPJKw",
+  authDomain: "e-gallery-resource-center.firebaseapp.com",
+  projectId: "e-gallery-resource-center",
+  storageBucket: "e-gallery-resource-center.firebasestorage.app",
+  messagingSenderId: "336722227294",
+  appId: "1:336722227294:web:40631725197ad3465b84cf",
+  measurementId: "G-91ST58CK61"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let registrationInProgress = false;
+
+// ======================================
+// 2. DASHBOARD DESTINATIONS
+// ======================================
+
+const DASHBOARDS = {
+  Administrator: "admin-dashboard.html",
+  Contributor: "contributor-dashboard.html",
+  Viewer: "viewer-dashboard.html"
+};
+
+// ======================================
+// 3. AUTH UI HELPERS
+// ======================================
+
+function showAuthError(message) {
+  const error = document.getElementById("authError");
+  const success = document.getElementById("authSuccess");
+
+  success.classList.remove("show");
+  error.textContent = message;
+  error.classList.add("show");
+}
+
+function showAuthSuccess(message) {
+  const error = document.getElementById("authError");
+  const success = document.getElementById("authSuccess");
+
+  error.classList.remove("show");
+  success.textContent = message;
+  success.classList.add("show");
+}
+
+function clearAuthMessages() {
+  document.getElementById("authError").classList.remove("show");
+  document.getElementById("authSuccess").classList.remove("show");
+}
+
+function switchAuthView(view) {
+  clearAuthMessages();
+
+  document.getElementById("signInForm").style.display =
+    view === "signin" ? "block" : "none";
+
+  document.getElementById("signUpForm").style.display =
+    view === "signup" ? "block" : "none";
+
+  document.getElementById("forgotForm").style.display =
+    view === "forgot" ? "block" : "none";
+
+  document.getElementById("authTabs").style.display =
+    view === "forgot" ? "none" : "grid";
+
+  document.querySelectorAll(".auth-tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.authView === view
+    );
+  });
+
+  const heading = document.getElementById("authHeading");
+  const subheading = document.getElementById("authSubheading");
+
+  if (view === "signin") {
+    heading.textContent = "Sign in to your account";
+    subheading.textContent =
+      "Access your PERODUA Resource Centre account.";
+  }
+
+  if (view === "signup") {
+    heading.textContent = "Create your account";
+    subheading.textContent =
+      "Register for Resource Centre access.";
+  }
+
+  if (view === "forgot") {
+    heading.textContent = "Reset your password";
+    subheading.textContent =
+      "We'll send you a password reset email.";
+
+    document.getElementById("resetEmail").value =
+      document.getElementById("loginEmail").value.trim();
+  }
+}
+
+document.querySelectorAll(".auth-tab").forEach(button => {
+  button.addEventListener("click", () => {
+    switchAuthView(button.dataset.authView);
+  });
+});
+
+document.getElementById("openForgotBtn")
+  .addEventListener("click", () => switchAuthView("forgot"));
+
+document.getElementById("backToSignInBtn")
+  .addEventListener("click", () => switchAuthView("signin"));
+
+document.querySelectorAll("[data-toggle-pass]").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.togglePass);
+
+    input.type = input.type === "password" ? "text" : "password";
+    button.textContent = input.type === "password" ? "Show" : "Hide";
+  });
+});
+
+// ======================================
+// 4. ERROR MESSAGES
+// ======================================
+
+function friendlyAuthError(error) {
+  const errors = {
+    "auth/invalid-credential": "Incorrect email or password.",
+    "auth/email-already-in-use": "This email is already registered.",
+    "auth/invalid-email": "Please enter a valid email.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/too-many-requests": "Too many attempts. Please try again later.",
+    "auth/network-request-failed": "Network error. Check your connection."
+  };
+
+  return errors[error.code] || "Authentication failed. Please try again.";
+}
+
+// ======================================
+// 5. GET USER PROFILE AND ROUTE
+// ======================================
+
+async function routeUser(user) {
+  const userRef = doc(db, "users", user.uid);
+  const profileSnap = await getDoc(userRef);
+
+  if (!profileSnap.exists()) {
+    await signOut(auth);
+    showAuthError("Your account profile was not found.");
+    return;
+  }
+
+  const profile = profileSnap.data();
+
+  if (profile.status !== "Active") {
+    await signOut(auth);
+
+    if (profile.status === "Pending") {
+      showAuthError("Your account is awaiting Administrator approval.");
+    } else {
+      showAuthError("Your account is inactive. Contact your Administrator.");
+    }
+
+    return;
+  }
+
+  const dashboard = DASHBOARDS[profile.role];
+
+  if (!dashboard) {
+    await signOut(auth);
+    showAuthError("Your account role is not recognised.");
+    return;
+  }
+
+  window.location.replace(dashboard);
+}
+
+// ======================================
+// 6. SIGN IN
+// ======================================
+
+document.getElementById("signInForm")
+  .addEventListener("submit", async event => {
+
+    event.preventDefault();
+    clearAuthMessages();
+
+    const button = document.getElementById("loginBtn");
+
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    try {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+
+      const result = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await routeUser(result.user);
+
+    } catch (error) {
+      showAuthError(friendlyAuthError(error));
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign In";
+    }
+});
+
+// ======================================
+// 7. CREATE ACCOUNT
+// ======================================
+
+document.getElementById("signUpForm")
+  .addEventListener("submit", async event => {
+
+    event.preventDefault();
+    clearAuthMessages();
+
+    const button = document.getElementById("regBtn");
+
+    button.disabled = true;
+    button.textContent = "Creating account...";
+
+    try {
+      const name = document.getElementById("regName").value.trim();
+      const department = document.getElementById("regDept").value;
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPass").value;
+      const confirmPassword =
+        document.getElementById("regPassConfirm").value;
+
+      if (password !== confirmPassword) {
+        throw new Error("Passwords do not match.");
+      }
+
+      if (password.length < 6) {
+        throw new Error("Password must be at least 6 characters.");
+      }
+
+      registrationInProgress = true;
+
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+       );
+
+      const user = result.user;
+
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: name,
+        email: email,
+        department: department,
+        role: "Viewer",
+        status: "Pending",
+        createdAt: serverTimestamp()
+      });
+
+      await signOut(auth);
+
+      showAuthSuccess(
+        "Account created successfully. Await Administrator approval."
+      );
+
+      document.getElementById("signUpForm").reset();
+      switchAuthView("signin");
+
+    } catch (error) {
+      showAuthError(
+        error.message || friendlyAuthError(error)
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Create Contributor Account";
+      registrationInProgress = false;
+    }
+});
+
+// ======================================
+// 8. FORGOT PASSWORD
+// ======================================
+
+document.getElementById("forgotForm")
+  .addEventListener("submit", async event => {
+
+    event.preventDefault();
+    clearAuthMessages();
+
+    const button = document.getElementById("resetBtn");
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+      const email = document.getElementById("resetEmail").value.trim();
+
+      await sendPasswordResetEmail(auth, email);
+
+      showAuthSuccess(
+        "If an account exists for this email, a reset link will be sent."
+      );
+
+    } catch (error) {
+      showAuthError(friendlyAuthError(error));
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send Password Reset Link";
+    }
+});
+
+// ======================================
+// 9. CHECK EXISTING LOGIN SESSION
+// ======================================
+
+onAuthStateChanged(auth, async user => {
+  if (!user || registrationInProgress) return;
+
+  try {
+    await routeUser(user);
+  } catch (error) {
+    console.error("Session routing error:", error);
+    showAuthError("Unable to load your account profile.");
+  }
+});
+
+</script>
+
+
+</body>
+</html>

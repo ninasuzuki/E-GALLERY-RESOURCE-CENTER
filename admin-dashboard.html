@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERODUA Resource Centre | Administrator Dashboard</title>
+
+<style>
+:root {
+    --navy: #14234b;
+    --navy-hover: #243763;
+    --navy-card: #22355e;
+    --red: #df2029;
+    --red-dark: #b91720;
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --text: #14213d;
+    --muted: #65758f;
+    --border: #dde4ec;
+    --sidebar-w: 248px;
+    --sidebar-collapsed-w: 74px;
+    --shadow-sm: 0 1px 4px rgba(20, 33, 61, 0.05);
+    --shadow-lg: 0 22px 55px rgba(15, 25, 45, 0.24);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { max-width: 100%; overflow-x: hidden; font-family: Arial, Helvetica, sans-serif; color: var(--text); background: var(--bg); font-size: 14px; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+
+/* ================================
+   UNIFIED SPLIT-SCREEN LOGIN (NON-SCROLLABLE)
+================================ */
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    z-index: 2000;
+    background: #eef3fa;
+}
+.auth-overlay.hidden { display: none; }
+
+.login-page {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.brand-section {
+    position: relative;
+    flex: 0 0 43%;
+    max-width: 43%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0f233c;
+    background-image:
+        linear-gradient(rgba(15, 35, 60, 0.25), rgba(15, 35, 60, 0.65)),
+        url("perodua-building.jpg");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(28px, 4.5vw, 80px);
+    color: #ffffff;
+}
+.brand-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(20, 60, 100, 0.15), rgba(0, 0, 0, 0.40));
+}
+.brand-content { position: relative; z-index: 2; max-width: 520px; }
+.brand-content h1 { font-size: clamp(30px, 3.6vw, 54px); line-height: 1.1; font-weight: 700; margin-bottom: clamp(10px, 1.8dvh, 20px); }
+.brand-content p { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.5; max-width: 440px; color: rgba(255, 255, 255, 0.92); }
+.brand-line { width: clamp(60px, 6vw, 95px); height: clamp(5px, 0.5vw, 8px); background: #d60000; border-radius: 10px; margin-top: clamp(16px, 2.5dvh, 30px); }
+
+.login-section {
+    flex: 1 1 57%;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 2dvh, 32px) clamp(14px, 3vw, 48px);
+    background: #eef3fa;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+    background: #ffffff;
+    padding: clamp(16px, 2.8dvh, 38px) clamp(18px, 3.2vw, 46px);
+    border-radius: clamp(18px, 2.5vw, 34px);
+    box-shadow: 0 20px 50px rgba(50, 70, 100, 0.14);
+}
+
+.logo-area { text-align: center; margin-bottom: clamp(8px, 1.8dvh, 20px); }
+.perodua-logo {
+    position: relative;
+    width: clamp(62px, 7.2dvh, 104px);
+    aspect-ratio: 120 / 75;
+    margin: 0 auto clamp(4px, 0.7dvh, 8px);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5f5f5, #ffffff);
+    border: 2px solid #dddddd;
+    overflow: hidden;
+}
+.logo-green { position: absolute; width: 65%; height: 70%; top: 0; left: 0; background: linear-gradient(135deg, #008c45, #00b65c); border-radius: 50% 0 50% 50%; }
+.logo-red { position: absolute; width: 65%; height: 70%; bottom: 0; right: 0; background: linear-gradient(135deg, #ed0000, #bd0000); border-radius: 0 50% 50% 50%; }
+.logo-white { position: absolute; width: 25%; height: 120%; top: -10%; left: 40%; background: #ffffff; transform: rotate(40deg); }
+.logo-area h2 { font-size: clamp(16px, 2.1dvh, 24px); font-weight: 800; letter-spacing: 1px; color: #111; }
+.logo-area sup { font-size: 0.45em; vertical-align: super; }
+
+.system-title { text-align: center; margin-bottom: clamp(10px, 2.2dvh, 24px); }
+.system-title h1 { font-size: clamp(19px, 2.8dvh, 32px); font-weight: 700; line-height: 1.2; margin-bottom: clamp(3px, 0.5dvh, 6px); color: #111; }
+.system-title p { font-size: clamp(12px, 1.65dvh, 17px); color: #555555; }
+
+.auth-error { background: #fff2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 10px; padding: 8px 12px; font-size: clamp(11.5px, 1.4dvh, 13px); margin-bottom: clamp(8px, 1.2dvh, 12px); display: none; line-height: 1.4; }
+.auth-error.show { display: block; }
+.auth-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 8px 12px; font-size: clamp(11.5px, 1.4dvh, 13px); margin-bottom: clamp(8px, 1.2dvh, 12px); display: none; line-height: 1.4; }
+.auth-success.show { display: block; }
+
+.form-group { margin-bottom: clamp(8px, 1.6dvh, 18px); }
+.form-group label { display: block; font-size: clamp(13px, 1.7dvh, 17px); font-weight: 700; margin-bottom: clamp(4px, 0.6dvh, 7px); color: #111; }
+.login-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.input-box {
+    display: flex;
+    align-items: center;
+    border: 2px solid #c9cdd3;
+    border-radius: clamp(10px, 1.3dvh, 14px);
+    padding: clamp(7px, 1.15dvh, 13px) clamp(10px, 1.3vw, 16px);
+    background: #ffffff;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.input-box:focus-within { border-color: #cc0000; box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.1); }
+.input-icon { width: clamp(17px, 2dvh, 23px); height: clamp(17px, 2dvh, 23px); color: #555555; margin-right: clamp(8px, 1.1vw, 14px); flex-shrink: 0; }
+.input-box input, .input-box select {
+    width: 100%; min-width: 0; border: none; outline: none;
+    font-size: clamp(14px, 1.75dvh, 17px); color: #1a1d21; background: transparent;
+}
+.input-box input::placeholder { color: #777777; }
+
+.password-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: none; border-radius: 6px; cursor: pointer;
+    margin-left: 6px; color: #555555; min-width: 28px; min-height: 28px; flex-shrink: 0;
+}
+.password-toggle:hover { color: #1a1d21; background: #f2f4f7; }
+.password-toggle svg { width: clamp(17px, 2dvh, 22px); height: clamp(17px, 2dvh, 22px); }
+
+.forgot-password { display: flex; justify-content: flex-end; margin-top: 2px; margin-bottom: clamp(10px, 2dvh, 22px); }
+.forgot-password button, .create-account button {
+    background: none; border: 0; color: #c90000;
+    font-size: clamp(13px, 1.6dvh, 16px); font-weight: 700;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.forgot-password button:hover, .create-account button:hover { color: #960000; }
+
+.login-button {
+    width: 100%;
+    padding: clamp(10px, 1.5dvh, 16px);
+    border: none;
+    border-radius: clamp(10px, 1.3dvh, 14px);
+    background: #d00000;
+    color: #ffffff;
+    font-size: clamp(15px, 2dvh, 20px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.2s ease;
+}
+.login-button:hover:not(:disabled) { background: #a90000; transform: translateY(-1px); }
+.login-button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.create-account {
+    margin-top: clamp(10px, 2dvh, 24px);
+    padding-top: clamp(10px, 1.7dvh, 20px);
+    border-top: 2px solid #e1e3e7;
+    text-align: center;
+}
+.create-account p { font-size: clamp(13px, 1.65dvh, 16px); line-height: 1.4; color: #1a1d21; }
+.create-account button { margin-left: 6px; white-space: nowrap; }
+
+@media (max-width: 900px) {
+    .brand-section { display: none; }
+    .login-section { flex: 1 1 100%; max-width: 100%; }
+    .login-card { max-width: 500px; }
+}
+@media (max-width: 480px) {
+    .login-section { padding: 10px; }
+    .login-card { padding: 16px 15px; border-radius: 18px; }
+    .login-row-2 { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-height: 540px) {
+    .login-section { padding: 6px 14px; }
+    .login-card { padding: 12px 20px; border-radius: 16px; }
+    .logo-area { margin-bottom: 4px; }
+    .perodua-logo { width: 50px; margin-bottom: 2px; }
+    .logo-area h2 { font-size: 13px; }
+    .system-title { margin-bottom: 6px; }
+    .system-title h1 { font-size: 17px; margin-bottom: 1px; }
+    .system-title p { font-size: 11px; }
+    .form-group { margin-bottom: 6px; }
+    .form-group label { font-size: 11.5px; margin-bottom: 2px; }
+    .input-box { padding: 5px 9px; border-radius: 8px; }
+    .input-box input, .input-box select { font-size: 13px; }
+    .forgot-password { margin-bottom: 6px; }
+    .forgot-password button, .create-account button, .create-account p { font-size: 11.5px; }
+    .login-button { padding: 8px; font-size: 13.5px; border-radius: 8px; }
+    .create-account { margin-top: 6px; padding-top: 6px; }
+}
+
+/* ================================
+   LAYOUT & SIDEBAR
+================================ */
+.layout { display: flex; min-height: 100vh; min-height: 100dvh; width: 100%; }
+.sidebar {
+    width: var(--sidebar-w); background: var(--navy); color: #dce6fa;
+    display: flex; flex-direction: column; padding: 16px 12px;
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 1000;
+    transition: width 0.25s ease, transform 0.25s ease; overflow-x: hidden; overflow-y: auto;
+}
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px 10px; cursor: pointer; }
+.logo { height: 38px; width: 38px; min-width: 38px; border-radius: 11px; background: var(--red); color: #fff; font-size: 21px; font-weight: bold; display: grid; place-items: center; }
+.brand-text { white-space: nowrap; overflow: hidden; }
+.brand h2 { font-size: 18px; letter-spacing: 0.4px; color: #fff; }
+.brand p { font-size: 12px; color: #aebbd5; margin-top: 2px; }
+.tagline { font-size: 12px; color: #9eb0d0; padding: 6px 8px 18px; white-space: nowrap; }
+.menu-label { font-size: 11px; font-weight: bold; color: #93a5c6; letter-spacing: 1px; padding: 8px 14px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav a { color: #dce6fa; text-decoration: none; display: flex; align-items: center; gap: 13px; padding: 11px 14px; border-radius: 12px; font-size: 14px; white-space: nowrap; transition: background-color 0.2s; }
+.nav a:hover { background: var(--navy-hover); }
+.nav a.active { background: var(--red); color: #fff; font-weight: bold; }
+.nav .ico { width: 19px; height: 19px; display: grid; place-items: center; flex-shrink: 0; }
+.nav svg, .logout svg { width: 18px; height: 18px; }
+.side-bottom { margin-top: auto; border-top: 1px solid #304266; padding-top: 14px; }
+.signed { background: var(--navy-card); border: 1px solid #354a75; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 9px; white-space: nowrap; overflow: hidden; }
+.logout { display: flex; align-items: center; gap: 13px; color: #e0e8f6; text-decoration: none; padding: 10px 14px; border-radius: 12px; white-space: nowrap; }
+.logout:hover { background: rgba(223, 32, 41, 0.2); }
+
+.sidebar.collapsed { width: var(--sidebar-collapsed-w); padding: 16px 10px; }
+.sidebar.collapsed .brand { justify-content: center; padding: 4px 0 10px; }
+.sidebar.collapsed .brand-text, .sidebar.collapsed .tagline, .sidebar.collapsed .menu-label, .sidebar.collapsed .nav-text, .sidebar.collapsed .signed-text, .sidebar.collapsed .logout-text { display: none; }
+.sidebar.collapsed .nav a, .sidebar.collapsed .logout, .sidebar.collapsed .signed { justify-content: center; padding: 11px 0; }
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 25, 45, 0.5); backdrop-filter: blur(2px); z-index: 950; }
+.sidebar-overlay.show { display: block; }
+
+/* MAIN & TOPBAR */
+.main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; transition: margin-left 0.25s ease; }
+.main.expanded { margin-left: var(--sidebar-collapsed-w); }
+.topbar { min-height: 66px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 8px clamp(14px, 2vw, 28px); gap: 14px; position: sticky; top: 0; z-index: 50; }
+.crumb { display: flex; align-items: center; color: #68768e; white-space: nowrap; font-size: 13px; min-width: 0; }
+.crumb-trail { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; }
+.crumb strong { color: #17233d; }
+.crumb-link { background: none; border: 0; color: #68768e; cursor: pointer; font-size: 13px; }
+.crumb-link:hover { color: var(--red); text-decoration: underline; }
+.menu-btn { border: 0; background: transparent; font-size: 19px; width: 36px; height: 36px; border-radius: 10px; margin-right: 8px; cursor: pointer; display: grid; place-items: center; color: var(--text); flex-shrink: 0; }
+.menu-btn:hover { background: #f1f5f9; }
+.search { flex: 1; max-width: 440px; min-width: 160px; display: flex; align-items: center; gap: 9px; background: #f4f7fa; border: 1px solid #d9e0e9; border-radius: 12px; padding: 7px 12px; color: #64748b; }
+.search:focus-within { border-color: var(--red); background: #fff; }
+.search input { border: 0; outline: 0; background: transparent; width: 100%; min-width: 0; font-size: 13px; color: var(--text); }
+.search-clear { border: 0; background: transparent; color: #64748b; cursor: pointer; font-size: 16px; display: none; }
+.search-clear.visible { display: inline-block; }
+.search kbd { background: #e6ecf4; border-radius: 6px; padding: 2px 6px; font-size: 11px; color: #55657d; white-space: nowrap; }
+.righttop { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 16px); white-space: nowrap; position: relative; }
+.demo { background: #e0f2fe; color: #0369a1; border-radius: 20px; padding: 6px 12px; font-weight: bold; font-size: 12px; cursor: pointer; border: 0; }
+.icon-btn { position: relative; width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--text); }
+.icon-btn:hover { background: #f8fafc; }
+.badge { position: absolute; top: -5px; right: -5px; background: var(--red); color: #fff; border-radius: 50%; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; font-weight: bold; display: grid; place-items: center; }
+.badge.hidden { display: none; }
+.profile-btn { display: flex; align-items: center; gap: 9px; background: transparent; border: 0; padding: 4px 6px; border-radius: 12px; cursor: pointer; text-align: left; }
+.profile-btn:hover { background: #f3f6fa; }
+.avatar { width: 34px; height: 34px; background: #e4ecfa; border-radius: 50%; display: grid; place-items: center; color: #19315d; font-weight: bold; font-size: 12px; flex-shrink: 0; }
+.profile-info strong { display: block; font-size: 13px; }
+.profile-info small { display: block; color: #69778e; font-size: 11px; }
+
+.dropdown { position: absolute; top: calc(100% + 10px); right: 0; width: 290px; max-width: calc(100vw - 24px); background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 12px; display: none; z-index: 300; white-space: normal; }
+.dropdown.show { display: block; }
+.dropdown-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #eef2f7; }
+.link-btn { border: 0; background: transparent; color: var(--red); font-size: 12px; font-weight: bold; cursor: pointer; }
+.notif-item { padding: 8px 10px; border-radius: 9px; margin-bottom: 4px; cursor: pointer; }
+.notif-item:hover { background: #f5f8fc; }
+.notif-item.unread { background: #fff6f6; }
+.notif-item p { font-size: 12px; line-height: 1.4; }
+.notif-item small { color: var(--muted); font-size: 11px; }
+.profile-menu-list { display: flex; flex-direction: column; gap: 4px; }
+.profile-menu-list button { border: 0; background: transparent; text-align: left; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
+.profile-menu-list button:hover { background: #f3f6fa; }
+.profile-menu-list button.danger { color: var(--red); }
+
+/* CONTENT */
+.content { padding: clamp(16px, 2.2vw, 28px) clamp(14px, 2.4vw, 32px); flex: 1; }
+.view-section { display: none; }
+.view-section.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.page-header .eyebrow { color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 5px; }
+.page-header h1 { font-size: clamp(21px, 2vw, 26px); color: #13213c; margin-bottom: 4px; }
+.page-header p { color: var(--muted); font-size: 14px; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid #d6deea; background: #fff; padding: 9px 14px; border-radius: 10px; font-size: 13px; color: #17233d; font-weight: 600; box-shadow: var(--shadow-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: transform 0.15s, background-color 0.2s; }
+.btn:hover:not(:disabled) { background: #f8fafc; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+.btn.primary:hover:not(:disabled) { background: var(--red-dark); }
+.btn.danger-outline { color: var(--red); border-color: #f3c2c5; }
+.btn.danger-outline:hover { background: #fff5f5; }
+
+.tab-strip { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #e9eef5; padding: 4px; border-radius: 12px; margin-bottom: 16px; max-width: 100%; }
+.tab-btn { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #53637d; cursor: pointer; }
+.tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+.filter-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-sm); margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
+.filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-search { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; border: 1px solid #dce3ec; border-radius: 10px; padding: 8px 12px; background: #fff; color: #64748b; }
+.filter-search input { border: 0; outline: 0; width: 100%; font-size: 13px; color: var(--text); }
+.filter-select { border: 1px solid #dce3ec; border-radius: 10px; padding: 8px 12px; background: #fff; color: var(--text); font-size: 13px; cursor: pointer; }
+
+.toggle-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; user-select: none; }
+.switch { position: relative; width: 36px; height: 20px; background: #d3dce8; border-radius: 20px; transition: background-color 0.2s; flex-shrink: 0; }
+.switch::after { content: ''; position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+.toggle-wrap input { display: none; }
+.toggle-wrap input:checked + .switch { background: var(--red); }
+.toggle-wrap input:checked + .switch::after { transform: translateX(16px); }
+
+.view-switch { display: inline-flex; border: 1px solid #dce3ec; border-radius: 10px; overflow: hidden; background: #f8fafc; }
+.view-switch button { border: 0; background: transparent; padding: 7px 10px; cursor: pointer; color: #64748b; display: grid; place-items: center; }
+.view-switch button.active { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1px #e2e8f0; }
+
+.cat-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+
+/* STATS, CHARTS, DONUT */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); padding: clamp(14px, 1.5vw, 18px); display: flex; align-items: center; gap: 14px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+.stat:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(20, 33, 61, 0.08); }
+.stat-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 13px; display: grid; place-items: center; }
+.stat-icon svg { width: 21px; height: 21px; }
+.red { background: #ffebeb; color: var(--red); }
+.blue { background: #e5edfb; color: #142b55; }
+.sky { background: #e0f2ff; color: #0784d3; }
+.gold { background: #fff0ce; color: #d98700; }
+.stat label { color: #68778f; display: block; font-size: 12px; margin-bottom: 3px; cursor: pointer; }
+.stat h2 { font-size: clamp(21px, 1.9vw, 26px); color: #13213c; margin-bottom: 2px; }
+.stat small { color: #64758f; font-size: 12px; }
+
+.panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); padding: clamp(16px, 1.8vw, 22px); min-width: 0; }
+.panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+.panel-title h3 { font-size: 16px; }
+.panel-sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+.panel-title .view { color: var(--red); text-decoration: none; font-weight: 600; font-size: 13px; cursor: pointer; background: none; border: 0; }
+.charts { display: grid; grid-template-columns: 1.8fr 1fr; gap: 18px; margin-bottom: 20px; }
+.bar-chart { height: 240px; display: flex; gap: 10px; padding-bottom: 26px; }
+.yaxis { height: 100%; display: flex; flex-direction: column; justify-content: space-between; color: #68778f; font-size: 11px; text-align: right; min-width: 26px; }
+.plot { flex: 1; position: relative; height: 100%; border-bottom: 1px solid #dbe2eb; display: flex; align-items: flex-end; justify-content: space-between; gap: clamp(4px, 0.7vw, 10px); background-image: linear-gradient(to bottom, #e5ecf4 1px, transparent 1px); background-size: 100% 25%; }
+.plot.dashed { background-image: repeating-linear-gradient(to right, #e5ecf4 0 4px, transparent 4px 8px); background-size: 100% 1px; background-repeat: repeat-y; }
+.bar-col { height: 100%; display: flex; flex: 1; align-items: flex-end; justify-content: center; position: relative; }
+.bar-col .bar { width: 74%; max-width: 42px; background: var(--red); border-radius: 6px 6px 0 0; transition: height 0.35s ease; position: relative; cursor: pointer; }
+.bar-col .bar:hover { background: var(--red-dark); }
+.bar-col .bar::after, .line-dot::after { content: attr(data-val); position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); background: #14213d; color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 10; }
+.bar-col .bar:hover::after, .line-dot:hover::after { opacity: 1; }
+.bar-col label { position: absolute; bottom: -22px; font-size: 11px; color: #66758e; white-space: nowrap; }
+
+.line-plot { flex: 1; position: relative; height: 100%; border-bottom: 1px solid #dbe2eb; }
+.line-gridlines { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
+.line-gridlines div { border-top: 1px dashed #e2e8f0; width: 100%; height: 1px; }
+.line-gridlines div:last-child { border-top: 0; }
+.line-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.line-dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--red); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(223, 32, 41, 0.45); transform: translate(-50%, 50%); cursor: pointer; z-index: 4; transition: transform 0.15s; }
+.line-dot:hover { transform: translate(-50%, 50%) scale(1.35); }
+.line-xlabels { position: absolute; left: 0; right: 0; bottom: -22px; height: 18px; }
+.line-xlabels span { position: absolute; transform: translateX(-50%); font-size: 11px; color: #66758e; white-space: nowrap; }
+
+.donut-wrap { display: flex; align-items: center; justify-content: center; margin: 14px 0 18px; }
+.donut { width: clamp(165px, 15vw, 200px); height: clamp(165px, 15vw, 200px); border-radius: 50%; display: grid; place-items: center; position: relative; }
+.donut::after { content: ''; width: 62%; height: 62%; background: #fff; border-radius: 50%; position: absolute; }
+.donut-text { z-index: 1; text-align: center; }
+.donut-text strong { display: block; font-size: 26px; }
+.donut-text span { color: #68778f; font-size: 12px; }
+.legend { display: flex; justify-content: center; gap: 8px 14px; flex-wrap: wrap; }
+.legend button { background: transparent; border: 0; display: flex; gap: 5px; align-items: center; cursor: pointer; font-size: 12px; font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.bottom { display: grid; grid-template-columns: 1.8fr 1fr; gap: 18px; }
+
+/* REPORTS */
+.period-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.period-controls { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.period-field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+.period-field select, .period-field input[type="date"] { border: 1px solid #d7dfeb; background: #fff; border-radius: 11px; padding: 8px 12px; font-size: 13px; color: var(--text); box-shadow: var(--shadow-sm); cursor: pointer; }
+.reports-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.rank-table { width: 100%; border-collapse: collapse; min-width: 0; }
+.rank-table th { background: transparent; color: var(--muted); font-weight: 600; font-size: 12px; padding: 10px 8px; border-bottom: 1px solid #e6ecf4; text-align: left; }
+.rank-table td { padding: 11px 8px; border-bottom: 1px solid #f0f4f9; font-size: 13px; }
+.rank-table tr:last-child td { border-bottom: 0; }
+.rank-row { cursor: pointer; transition: background-color 0.15s; }
+.rank-row:hover { background: #f8fafd; }
+.album-mini { display: flex; align-items: center; gap: 11px; }
+.album-mini img { width: 48px; height: 34px; border-radius: 7px; object-fit: cover; flex-shrink: 0; background: #e5eaf1; }
+.album-mini strong { display: block; font-size: 13px; color: var(--text); }
+.album-mini small { color: var(--muted); font-size: 12px; }
+
+/* ALBUMS, PHOTOS, TAGS, CATEGORIES, USERS */
+.album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.album-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; position: relative; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
+.album-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(20, 33, 61, 0.08); }
+.album-cover { height: 185px; position: relative; background: #e5eaf1; overflow: hidden; }
+.album-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album-count-badge { position: absolute; bottom: 10px; left: 10px; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 12px; }
+.shared-badge { position: absolute; bottom: 10px; right: 10px; background: rgba(22, 131, 202, 0.9); color: #fff; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
+.card-kebab { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); color: var(--text); font-weight: bold; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 4; }
+.album-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.album-body h4 { font-size: 15px; }
+.album-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.back-link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 14px; }
+.back-link:hover { color: var(--red); }
+.album-hero { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; gap: 20px; align-items: center; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+.album-hero img { width: 240px; height: 150px; object-fit: cover; border-radius: 12px; flex-shrink: 0; }
+.album-hero-info h2 { font-size: 21px; margin: 8px 0 6px; }
+.album-hero-info p { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.album-hero-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+.select-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.select-all-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; color: #53637d; font-size: 13px; cursor: pointer; }
+.check-circle { width: 18px; height: 18px; border-radius: 50%; border: 1.8px solid #d46a6f; display: inline-grid; place-items: center; font-size: 11px; color: #fff; background: #fff; flex-shrink: 0; }
+.check-circle.checked { background: var(--red); border-color: var(--red); }
+
+.photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.photo-card { border: 1px solid #dce3ec; border-radius: 13px; overflow: hidden; background: #fff; cursor: pointer; position: relative; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
+.photo-card.selected { border-color: var(--red); box-shadow: 0 0 0 2px rgba(223, 32, 41, 0.18); }
+.photo-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(20, 33, 61, 0.1); }
+.photo-card img { height: 155px; width: 100%; object-fit: cover; display: block; background: #e5eaf1; }
+.photo-select-dot { position: absolute; top: 9px; left: 9px; z-index: 3; opacity: 0; transition: opacity 0.15s; }
+.photo-card:hover .photo-select-dot, .photo-card.selected .photo-select-dot { opacity: 1; }
+.photo-card .details { padding: 11px; min-width: 0; }
+.photo-card strong { display: block; font-size: 13px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo-card p { color: #697991; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.photo-card small { color: #8492a6; font-size: 11px; }
+
+.card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag-mini { background: #f1f5f9; color: #475569; border: 0; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 8px; cursor: pointer; }
+.tag-mini:hover { background: #ffe8e9; color: var(--red); }
+.tag-chip.clickable { border: 0; cursor: pointer; }
+.tag-chip.clickable:hover { background: #ffe8e9; color: var(--red); }
+.tag-filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #eef2f7; }
+.tag-filter-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+.tag-filter-pill { border: 1px solid #dce3ec; background: #f8fafc; color: #475569; border-radius: 14px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.tag-filter-pill:hover { border-color: var(--red); color: var(--red); }
+.tag-filter-pill.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+.table-wrap { width: 100%; overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+table.data-table th, table.data-table td { text-align: left; padding: 13px 14px; border-bottom: 1px solid #edf1f7; font-size: 13px; vertical-align: middle; }
+table.data-table th { color: var(--muted); font-weight: 600; background: #f9fbfd; }
+table.data-table tbody tr { cursor: pointer; transition: background-color 0.15s; }
+table.data-table tbody tr:hover { background: #f8fafd; }
+.table-thumb { width: 54px; height: 38px; border-radius: 7px; object-fit: cover; flex-shrink: 0; background: #e5eaf1; }
+.user-cell { display: flex; align-items: center; gap: 11px; }
+.user-cell small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.you-tag { display: inline-block; background: #eef2f8; color: #475569; font-size: 11px; padding: 2px 7px; border-radius: 10px; margin-left: 6px; font-weight: 600; }
+.role-pill { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+.role-Administrator { background: #ffe8e9; color: #cf1c24; }
+.role-Contributor { background: #e8eefb; color: #1d3a70; }
+.role-Editor { background: #e0f2fe; color: #0369a1; }
+.role-Viewer { background: #f1f5f9; color: #475569; }
+.status-pill { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; cursor: pointer; border: 0; }
+.status-active { background: #dcfce7; color: #15803d; }
+.status-inactive { background: #f1f5f9; color: #64748b; }
+
+.categories-layout { display: grid; grid-template-columns: 1.9fr 1fr; gap: 18px; align-items: start; }
+.cat-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.cat-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow-sm); position: relative; }
+.cat-card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.cat-icon-box { width: 42px; height: 42px; min-width: 42px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; }
+.cat-card-head h4 { font-size: 15px; margin-bottom: 4px; }
+.cat-card-head p { font-size: 12px; color: var(--muted); line-height: 1.4; padding-right: 24px; }
+.cat-stats-box { background: #f5f7fb; border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
+.cat-stats-box small { display: block; font-size: 10px; color: #7b8aa2; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 3px; }
+.cat-stats-box strong { font-size: 14px; }
+.cat-view-link { color: var(--red); font-size: 13px; font-weight: 600; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.cat-summary-rows { margin-top: 16px; padding-top: 12px; border-top: 1px solid #eef2f7; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.cat-summary-row { display: flex; justify-content: space-between; color: var(--muted); }
+.cat-summary-row strong { color: var(--text); }
+
+.activity-list { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.activity { display: flex; gap: 11px; align-items: flex-start; }
+.activity-avatar { width: 34px; height: 34px; flex: 0 0 34px; background: #e4edfb; color: #18345d; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: bold; }
+.activity p { line-height: 1.4; color: #64758e; font-size: 13px; }
+.activity p strong { color: var(--text); }
+.activity small { display: block; color: #8492a6; margin-top: 2px; font-size: 11px; }
+
+.storage { background: #eef2f8; border-radius: 14px; padding: 14px; margin-top: 18px; }
+.storage-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+.progress { height: 8px; background: #e9bdc5; border-radius: 10px; overflow: hidden; }
+.progress-fill { width: 0%; height: 100%; background: var(--red); transition: width 0.3s ease; }
+
+.footnote { color: #65758f; margin: 22px 0 8px; font-size: 13px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.footnote .pill { background: #e0f2fe; color: #0369a1; padding: 5px 10px; border-radius: 18px; font-weight: bold; font-size: 12px; }
+footer { padding: 14px clamp(14px, 2.4vw, 32px); border-top: 1px solid var(--border); color: #68778e; font-size: 12px; background: #fff; }
+
+/* MODALS & LIGHTBOX */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 25, 45, 0.58); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+.modal-backdrop.show { display: flex; }
+.modal { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: var(--shadow-lg); }
+.modal.modal-lightbox { max-width: 900px; padding: 0; overflow: hidden; }
+.lightbox-grid { display: grid; grid-template-columns: 1.45fr 1fr; min-height: 440px; max-height: 90dvh; }
+.lightbox-media { position: relative; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 260px; }
+.lightbox-media img { width: 100%; height: 100%; max-height: 85dvh; object-fit: cover; }
+.lb-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.9); color: var(--text); font-size: 16px; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.lb-arrow.prev { left: 12px; }
+.lb-arrow.next { right: 12px; }
+.lb-counter { position: absolute; bottom: 12px; left: 12px; background: rgba(15,23,42,0.78); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 12px; }
+.lightbox-side { padding: 20px; display: flex; flex-direction: column; overflow-y: auto; }
+.lb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.tag-chip { background: #f1f5f9; color: #475569; font-size: 11px; padding: 4px 9px; border-radius: 10px; }
+.lb-uploader { background: #f5f7fb; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.lb-meta-table { display: grid; grid-template-columns: 110px 1fr; gap: 7px 10px; font-size: 12px; margin-bottom: 16px; }
+.lb-meta-table span:nth-child(odd) { color: var(--muted); }
+.lb-meta-table span:nth-child(even) { font-weight: 600; text-align: right; word-break: break-word; }
+.lb-actions { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+.modal-head h3 { font-size: 18px; margin-bottom: 3px; }
+.modal-head p { font-size: 12px; color: var(--muted); }
+.modal-close { border: 0; background: transparent; width: 30px; height: 30px; border-radius: 50%; font-size: 20px; color: var(--muted); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+.modal-close:hover { background: #f1f5f9; color: var(--text); }
+
+.form-field { margin-bottom: 13px; }
+.form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.form-field input, .form-field select, .form-field textarea { width: 100%; padding: 9px 12px; border: 1px solid #d5dde7; border-radius: 10px; font-size: 13px; background: #fff; color: var(--text); }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--red); }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cover-box { border: 1px solid var(--border); background: #f7f9fc; border-radius: 12px; height: 155px; display: grid; place-items: center; color: var(--muted); overflow: hidden; margin-bottom: 10px; }
+.cover-box img { width: 100%; height: 100%; object-fit: cover; }
+.share-checklist { max-height: 115px; overflow-y: auto; border: 1px solid #d5dde7; border-radius: 10px; padding: 6px 10px; background: #fafbfd; display: flex; flex-direction: column; gap: 5px; }
+.share-check-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+.share-check-item input { width: auto; }
+.dropzone { border: 2px dashed #d5dde7; border-radius: 14px; background: #fafbfd; padding: 24px 16px; text-align: center; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.dropzone:hover, .dropzone.dragover { border-color: var(--red); background: #fff6f6; }
+
+.cat-preview { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; background: #fafbfd; }
+.icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.icon-choice { border: 1px solid #dce3ec; background: #fff; border-radius: 9px; height: 36px; cursor: pointer; display: grid; place-items: center; font-size: 16px; }
+.icon-choice.active { border-color: var(--red); background: #fff5f5; color: var(--red); }
+.color-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.color-choice { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 2px #fff; }
+.color-choice.active { border-color: #14213d; transform: scale(1.08); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 2500; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px); }
+.toast { background: #14234b; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); }
+.context-menu { position: fixed; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 6px; min-width: 165px; z-index: 1300; display: none; }
+.context-menu.show { display: block; }
+.context-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 13px; cursor: pointer; color: var(--text); }
+.context-menu button:hover { background: #f3f6fa; }
+.context-menu button.danger { color: var(--red); }
+
+@media (max-width: 1200px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts, .bottom, .categories-layout, .reports-tables { grid-template-columns: 1fr; }
+    .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .sidebar { width: var(--sidebar-w); transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main, .main.expanded { margin-left: 0; }
+    .search kbd { display: none; }
+}
+@media (max-width: 780px) {
+    .lightbox-grid { grid-template-columns: 1fr; max-height: 92dvh; overflow-y: auto; }
+    .album-hero { flex-direction: column; align-items: stretch; }
+    .album-hero img { width: 100%; height: 180px; }
+}
+@media (max-width: 700px) {
+    .topbar { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+    .crumb { order: 1; max-width: calc(100% - 110px); }
+    .righttop { order: 2; margin-left: auto; }
+    .search { order: 3; flex: 1 1 100%; max-width: 100%; }
+    .demo, .profile-info { display: none; }
+    .cat-cards-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .album-grid { grid-template-columns: 1fr; }
+    .photo-card img { height: 120px; }
+    .icon-grid { grid-template-columns: repeat(4, 1fr); }
+    .form-row-2 { grid-template-columns: 1fr; }
+    .line-xlabels span:nth-child(even) { display: none; }
+}
+@media (max-width: 420px) {
+    .stats { grid-template-columns: 1fr; }
+    .buttons { width: 100%; }
+    .buttons .btn { flex: 1; justify-content: center; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= IDENTICAL SPLIT-SCREEN LOGIN PORTAL ================= -->
+<div class="auth-overlay" id="authOverlay">
+    <main class="login-page">
+        <!-- LEFT BRANDING SECTION -->
+        <section class="brand-section">
+            <div class="brand-overlay"></div>
+            <div class="brand-content">
+                <h1>Perodua<br>Resource Centre</h1>
+                <p>Manage and access Perodua's photo gallery and albums in one place.</p>
+                <div class="brand-line"></div>
+            </div>
+        </section>
+
+        <!-- RIGHT LOGIN SECTION -->
+        <section class="login-section">
+            <div class="login-card">
+                <div class="logo-area">
+                    <div class="perodua-logo">
+                        <div class="logo-green"></div>
+                        <div class="logo-red"></div>
+                        <div class="logo-white"></div>
+                    </div>
+                    <h2>PERODUA<sup>®</sup></h2>
+                </div>
+
+                <div class="system-title">
+                    <h1 id="authHeading">Perodua Resource Centre</h1>
+                    <p id="authSubheading">Photo Gallery &amp; Album Management System</p>
+                </div>
+
+                <div class="auth-error" id="authError"></div>
+                <div class="auth-success" id="authSuccess"></div>
+
+                <!-- SIGN IN FORM -->
+                <form id="signInForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <div class="input-box">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                <path d="m3 7 9 6 9-6"></path>
+                            </svg>
+                            <input type="email" id="loginEmail" placeholder="Enter your email address" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPass">Password</label>
+                        <div class="input-box">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="4" y="10" width="16" height="12" rx="2"></rect>
+                                <path d="M8 10V6a4 4 0 0 1 8 0v4"></path>
+                            </svg>
+                            <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button type="button" class="password-toggle" data-toggle-pass="loginPass" aria-label="Show password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="forgot-password">
+                        <button type="button" id="openForgotBtn">Forgot Password?</button>
+                    </div>
+
+                    <button type="submit" class="login-button" id="loginBtn">Log In</button>
+
+                    <div class="create-account">
+                        <p>
+                            Don't have an account?
+                            <button type="button" id="openSignUpBtn">Create Account</button>
+                        </p>
+                    </div>
+                </form>
+
+                <!-- CREATE ACCOUNT FORM -->
+                <form id="signUpForm" style="display:none;">
+                    <div class="login-row-2">
+                        <div class="form-group">
+                            <label for="regName">Full Name</label>
+                            <div class="input-box">
+                                <input type="text" id="regName" placeholder="e.g. Daniel Lim" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="regDept">Department</label>
+                            <div class="input-box">
+                                <select id="regDept">
+                                    <option value="Corporate Communications">Corporate Comms</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Publications">Publications</option>
+                                    <option value="Human Resources">Human Resources</option>
+                                    <option value="Manufacturing">Manufacturing</option>
+                                    <option value="Training Academy">Training Academy</option>
+                                    <option value="Information Technology">IT</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regEmail">Work Email</label>
+                        <div class="input-box">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                <path d="m3 7 9 6 9-6"></path>
+                            </svg>
+                            <input type="email" id="regEmail" placeholder="name@perodua.com.my" required>
+                        </div>
+                    </div>
+
+                    <div class="login-row-2">
+                        <div class="form-group">
+                            <label for="regPass">Password</label>
+                            <div class="input-box">
+                                <input type="password" id="regPass" placeholder="Min 6 chars" minlength="6" required>
+                                <button type="button" class="password-toggle" data-toggle-pass="regPass" aria-label="Show password">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="regPassConfirm">Confirm Password</label>
+                            <div class="input-box">
+                                <input type="password" id="regPassConfirm" placeholder="Re-enter" minlength="6" required>
+                                <button type="button" class="password-toggle" data-toggle-pass="regPassConfirm" aria-label="Show password">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-button" id="regBtn">Create Account</button>
+
+                    <div class="create-account">
+                        <p>
+                            Already have an account?
+                            <button type="button" id="backFromSignUpBtn">Log In</button>
+                        </p>
+                    </div>
+                </form>
+
+                <!-- FORGOT PASSWORD FORM -->
+                <form id="forgotForm" style="display:none;">
+                    <div class="form-group">
+                        <label for="resetEmail">Registered Email Address</label>
+                        <div class="input-box">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                <path d="m3 7 9 6 9-6"></path>
+                            </svg>
+                            <input type="email" id="resetEmail" placeholder="Enter your email address" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-button" id="resetBtn">Send Reset Link</button>
+
+                    <div class="create-account">
+                        <p>
+                            Remembered your password?
+                            <button type="button" id="backToSignInBtn">Back to Log In</button>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div class="layout">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand" id="brandHome" title="PERODUA Resource Centre">
+            <div class="logo">P</div>
+            <div class="brand-text"><h2>PERODUA</h2><p>Resource Centre</p></div>
+        </div>
+
+        <div class="tagline">Photo Gallery &amp; Album Management</div>
+        <div class="menu-label">MENU</div>
+
+        <nav class="nav" id="sidebarNav">
+            <a href="#dashboard" class="active" data-page="Dashboard" title="Dashboard">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="#albums" data-page="Albums" title="Albums">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                <span class="nav-text">Albums</span>
+            </a>
+            <a href="#photos" data-page="Photos" title="Photos">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span>
+                <span class="nav-text">Photos</span>
+            </a>
+            <a href="#categories" data-page="Categories" title="Categories">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="#users" data-page="Users" title="Users">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                <span class="nav-text">Users</span>
+            </a>
+            <a href="#reports" data-page="Reports & Analytics" title="Reports & Analytics">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+                <span class="nav-text">Reports &amp; Analytics</span>
+            </a>
+            <a href="#activity" data-page="Activity Log" title="Activity Log">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+                <span class="nav-text">Activity Log</span>
+            </a>
+            <a href="#settings" data-page="Settings" title="Settings">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                <span class="nav-text">Settings</span>
+            </a>
+        </nav>
+
+        <div class="side-bottom">
+            <div class="signed" title="Signed in as Administrator">
+                <span>🛡</span>
+                <span class="signed-text">Signed in as <strong id="sidebarRoleLabel">Administrator</strong></span>
+            </div>
+            <a class="logout" href="#logout" id="logoutBtn" title="Logout">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                <span class="logout-text">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main" id="main">
+        <header class="topbar">
+            <div class="crumb">
+                <button class="menu-btn" id="menuToggle" aria-label="Toggle sidebar">☰</button>
+                <div class="crumb-trail" id="breadcrumb"></div>
+            </div>
+
+            <div class="search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="searchInput" placeholder="Search albums, photos, #tags, users..." autocomplete="off">
+                <button class="search-clear" id="searchClear" aria-label="Clear search">×</button>
+                <kbd>Ctrl K</kbd>
+            </div>
+
+            <div class="righttop">
+                <button class="demo" id="firebaseStatusBtn" type="button">☁ Firebase Live</button>
+
+                <button class="icon-btn" id="notificationButton" aria-label="Notifications">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="badge" id="notifBadge">1</span>
+                </button>
+
+                <button class="profile-btn" id="profileMenuBtn" type="button">
+                    <div class="avatar" id="topAvatar">FA</div>
+                    <div class="profile-info">
+                        <strong id="topUserName">Farah Aziz</strong>
+                        <small id="topUserRole">Administrator</small>
+                    </div>
+                    <span style="color:#68768e;font-size:12px;">▾</span>
+                </button>
+
+                <div class="dropdown" id="notifDropdown">
+                    <div class="dropdown-header">
+                        <h4>Notifications</h4>
+                        <button class="link-btn" id="markReadBtn" type="button">Mark all read</button>
+                    </div>
+                    <div id="notifList"></div>
+                </div>
+
+                <div class="dropdown" id="profileDropdown" style="width:210px;">
+                    <div class="dropdown-header"><h4 id="dropdownUserHeader">Farah Aziz</h4></div>
+                    <div class="profile-menu-list">
+                        <button type="button" data-nav="Settings">⚙ Account Settings</button>
+                        <button type="button" data-nav="Activity Log">⌁ Activity Log</button>
+                        <button type="button" class="danger" id="dropdownLogoutBtn">⇥ Sign Out</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- ================= DASHBOARD ================= -->
+            <section class="view-section active" id="view-Dashboard">
+                <div class="page-header">
+                    <div>
+                        <div class="eyebrow">ADMINISTRATOR DASHBOARD</div>
+                        <h1 id="welcomeHeading">Welcome back 👋</h1>
+                        <p>Live overview of all albums, photos, and contributor activity across Firestore.</p>
+                    </div>
+                    <div class="buttons">
+                        <button class="btn" type="button" onclick="openAlbumModal()">＋ New album</button>
+                        <button class="btn primary" type="button" onclick="openUploadModal()">⇧ Upload photos</button>
+                    </div>
+                </div>
+
+                <section class="stats">
+                    <article class="stat" data-nav="Albums">
+                        <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+                        <div><label>Total albums</label><h2 id="dashAlbums">0</h2><small id="dashCatCount">0 categories</small></div>
+                    </article>
+                    <article class="stat" data-nav="Photos">
+                        <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div>
+                        <div><label>Total photos</label><h2 id="dashPhotos">0</h2><small>Across all albums</small></div>
+                    </article>
+                    <article class="stat" data-nav="Categories">
+                        <div class="stat-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></div>
+                        <div><label>Categories</label><h2 id="dashCats">0</h2><small id="dashCatNames">Loading...</small></div>
+                    </article>
+                    <article class="stat" data-nav="Users">
+                        <div class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                        <div><label>Users</label><h2 id="dashUsers">0</h2><small id="dashActiveUsers">0 active</small></div>
+                    </article>
+                </section>
+
+                <section class="charts">
+                    <article class="panel">
+                        <div class="panel-title">
+                            <h3>Monthly photo uploads</h3>
+                            <select class="filter-select" id="chartYearSelect">
+                                <option value="2026">2026</option>
+                                <option value="2025" selected>2025</option>
+                                <option value="2024">2024</option>
+                            </select>
+                        </div>
+                        <p class="panel-sub" id="chartSub">0 photos</p>
+                        <div class="bar-chart">
+                            <div class="yaxis" id="barYAxis"><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span></div>
+                            <div class="plot" id="barPlot"></div>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-title"><h3>Album categories</h3></div>
+                        <p class="panel-sub">Distribution of albums</p>
+                        <div class="donut-wrap">
+                            <div class="donut" id="dashDonut"><div class="donut-text"><strong id="dashDonutTotal">0</strong><span>albums</span></div></div>
+                        </div>
+                        <div class="legend" id="dashLegend"></div>
+                    </article>
+                </section>
+
+                <section class="bottom">
+                    <article class="panel">
+                        <div class="panel-title">
+                            <h3>Recent photos</h3>
+                            <a class="view" href="#photos" data-nav="Photos">View all →</a>
+                        </div>
+                        <div class="photo-grid" id="dashboardPhotoGrid" style="margin-top:14px;"></div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-title">
+                            <h3>Recent activity</h3>
+                            <a class="view" href="#activity" data-nav="Activity Log">View log →</a>
+                        </div>
+                        <div class="activity-list" id="dashboardActivityList"></div>
+                        <div class="storage">
+                            <div class="storage-head"><strong>Storage used</strong><span id="storageText">0 MB / 1.00 GB</span></div>
+                            <div class="progress"><div class="progress-fill" id="storageBar"></div></div>
+                        </div>
+                    </article>
+                </section>
+            </section>
+
+            <!-- ================= ALBUMS ================= -->
+            <section class="view-section" id="view-Albums">
+                <div class="page-header">
+                    <div><h1>Album Management</h1><p>Organise photos into albums and grant contributor upload access.</p></div>
+                    <div class="buttons">
+                        <button class="btn" type="button" onclick="exportAlbumsCSV()">⇩ Export CSV</button>
+                        <button class="btn primary" type="button" onclick="openAlbumModal()">＋ Create album</button>
+                    </div>
+                </div>
+
+                <div class="tab-strip" id="albumCatTabs"></div>
+
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-search"><span>⌕</span><input id="albumSearchInput" placeholder="Search albums by title, description or owner..."></div>
+                        <select class="filter-select" id="albumYearFilter"><option value="All">All years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select>
+                        <select class="filter-select" id="albumSort"><option value="newest">Newest album date</option><option value="oldest">Oldest album date</option><option value="az">Title A–Z</option></select>
+                        <label class="toggle-wrap"><input type="checkbox" id="albumMineToggle"><span class="switch"></span><span>My albums</span></label>
+                        <div class="view-switch">
+                            <button type="button" id="albumGridBtn" class="active" title="Grid view">⊞</button>
+                            <button type="button" id="albumListBtn" title="List view">☰</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="albumsContainer"></div>
+            </section>
+
+            <!-- ================= ALBUM DETAIL ================= -->
+            <section class="view-section" id="view-AlbumDetail">
+                <button class="back-link" type="button" onclick="navigateTo('Albums')">← Albums</button>
+                <div class="album-hero" id="albumHero"></div>
+
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-search"><span>⌕</span><input id="detailPhotoSearch" placeholder="Search photos by title, #tag or location..."></div>
+                        <select class="filter-select" id="detailYearFilter"><option value="All">All years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select>
+                        <select class="filter-select" id="detailSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+                        <div class="view-switch">
+                            <button type="button" id="detailGridBtn" class="active">⊞</button>
+                            <button type="button" id="detailListBtn">☰</button>
+                        </div>
+                    </div>
+                    <div class="filter-row" style="justify-content:space-between;">
+                        <label class="toggle-wrap"><input type="checkbox" id="detailMineToggle"><span class="switch"></span><span>My uploads only</span></label>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <span style="color:var(--muted);font-size:13px;" id="detailPhotoCount">0 photos</span>
+                            <button class="btn primary" type="button" onclick="openUploadModal(state.activeAlbumId)">⇧ Upload photos</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="select-bar">
+                    <button class="select-all-btn" type="button" onclick="toggleSelectAll('detail')">
+                        <span class="check-circle" id="detailSelectAllCircle"></span><span>Select all on this page</span>
+                    </button>
+                    <div id="detailBulkBar" style="display:none;gap:8px;align-items:center;">
+                        <button class="btn danger-outline" type="button" onclick="deleteSelectedPhotos()">🗑 Delete selected</button>
+                    </div>
+                </div>
+
+                <div id="detailPhotosContainer"></div>
+            </section>
+
+            <!-- ================= PHOTOS ================= -->
+            <section class="view-section" id="view-Photos">
+                <div class="page-header">
+                    <div><h1>Photo Management</h1><p>Upload, search by #tag, filter and manage photos across all albums.</p></div>
+                </div>
+
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-search"><span>⌕</span><input id="photoSearchInput" placeholder="Search photos by title, #tag or album..."></div>
+                        <select class="filter-select" id="photoAlbumFilter"></select>
+                        <select class="filter-select" id="photoCatFilter"></select>
+                        <select class="filter-select" id="photoYearFilter"><option value="All">All years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select>
+                        <select class="filter-select" id="photoSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+                        <div class="view-switch">
+                            <button type="button" id="photoGridBtn" class="active">⊞</button>
+                            <button type="button" id="photoListBtn">☰</button>
+                        </div>
+                    </div>
+                    <div class="filter-row" style="justify-content:space-between;">
+                        <label class="toggle-wrap"><input type="checkbox" id="photoMineToggle"><span class="switch"></span><span>My uploads only</span></label>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <span style="color:var(--muted);font-size:13px;" id="photoTotalLabel">0 photos</span>
+                            <button class="btn primary" type="button" onclick="openUploadModal()">⇧ Upload photos</button>
+                        </div>
+                    </div>
+                    <div class="tag-filter-row" id="photoTagBar"></div>
+                </div>
+
+                <div class="select-bar">
+                    <button class="select-all-btn" type="button" onclick="toggleSelectAll('all')">
+                        <span class="check-circle" id="allSelectAllCircle"></span><span>Select all on this page</span>
+                    </button>
+                    <div id="allBulkBar" style="display:none;gap:8px;align-items:center;">
+                        <button class="btn danger-outline" type="button" onclick="deleteSelectedPhotos()">🗑 Delete selected</button>
+                    </div>
+                </div>
+
+                <div id="allPhotosContainer"></div>
+            </section>
+
+            <!-- ================= CATEGORIES ================= -->
+            <section class="view-section" id="view-Categories">
+                <div class="page-header">
+                    <div><h1>Categories</h1><p>Create, edit and organise the categories used to group albums.</p></div>
+                    <button class="btn primary" type="button" onclick="openCategoryModal()">＋ New category</button>
+                </div>
+
+                <div class="categories-layout">
+                    <div>
+                        <div class="filter-search" style="background:#fff;box-shadow:var(--shadow-sm);"><span>⌕</span><input id="catSearchInput" placeholder="Search categories..."></div>
+                        <div class="cat-cards-grid" id="catCardsGrid"></div>
+                    </div>
+                    <article class="panel">
+                        <div class="panel-title"><h3>Photos by category</h3></div>
+                        <p class="panel-sub" id="catDonutSub">Share of all photos</p>
+                        <div class="donut-wrap"><div class="donut" id="catPageDonut"><div class="donut-text"><strong id="catDonutTotal">0</strong><span>photos</span></div></div></div>
+                        <div class="legend" id="catPageLegend"></div>
+                        <div class="cat-summary-rows">
+                            <div class="cat-summary-row"><span>Albums</span><strong id="catSummaryAlbums">0</strong></div>
+                            <div class="cat-summary-row"><span>Photos</span><strong id="catSummaryPhotos">0</strong></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ================= USERS ================= -->
+            <section class="view-section" id="view-Users">
+                <div class="page-header">
+                    <div><h1>User Management</h1><p>Add accounts, assign roles and control who can sign in.</p></div>
+                    <div class="buttons">
+                        <button class="btn" type="button" onclick="exportUsersCSV()">⇩ Export CSV</button>
+                        <button class="btn primary" type="button" onclick="openModal('userModal')">＋ Add user</button>
+                    </div>
+                </div>
+
+                <section class="stats" id="userStatsRow"></section>
+
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-search"><span>⌕</span><input id="userSearchInput" placeholder="Search by name, email or department..."></div>
+                        <select class="filter-select" id="userRoleFilter"><option value="All">All roles</option><option value="Administrator">Administrator</option><option value="Contributor">Contributor</option><option value="Editor">Editor</option><option value="Viewer">Viewer</option></select>
+                        <select class="filter-select" id="userStatusFilter"><option value="All">All statuses</option><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+                        <select class="filter-select" id="userSort"><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="photos">Most photos</option></select>
+                    </div>
+                </div>
+
+                <div class="panel" style="padding:0;overflow:hidden;">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>User</th><th>Department</th><th>Role</th><th>Status</th><th>Albums</th><th>Photos</th><th>Last sign-in</th><th></th></tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= REPORTS & ANALYTICS ================= -->
+            <section class="view-section" id="view-Reports & Analytics">
+                <div class="page-header">
+                    <div><h1>Reports &amp; Analytics</h1><p>Live photo uploads and gallery contributions from Firestore</p></div>
+                    <div class="buttons">
+                        <button class="btn" type="button" onclick="exportPhotoDetailsCSV()">⇩ Photo details CSV</button>
+                        <button class="btn primary" type="button" onclick="exportReportCSV()">⇩ Download report CSV</button>
+                    </div>
+                </div>
+
+                <div class="period-bar">
+                    <div class="period-controls">
+                        <div class="period-field">
+                            <label for="reportPeriod">Period</label>
+                            <select id="reportPeriod">
+                                <option value="all">All recorded uploads</option>
+                                <option value="2026">2026 only</option>
+                                <option value="2025">2025 only</option>
+                                <option value="2024">2024 only</option>
+                                <option value="custom">Custom range</option>
+                            </select>
+                        </div>
+                        <div class="period-field"><label for="reportFrom">From</label><input type="date" id="reportFrom" value="2024-07-01"></div>
+                        <div class="period-field"><label for="reportTo">To</label><input type="date" id="reportTo" value="2026-12-31"></div>
+                    </div>
+                    <span class="demo" style="cursor:default;">☁ Live Firestore</span>
+                </div>
+
+                <section class="stats">
+                    <article class="stat" data-nav="Photos">
+                        <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div>
+                        <div><label>Photos uploaded</label><h2 id="repPhotosCount">0</h2></div>
+                    </article>
+                    <article class="stat" data-nav="Albums">
+                        <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+                        <div><label>Albums receiving uploads</label><h2 id="repAlbumsCount">0</h2></div>
+                    </article>
+                    <article class="stat" data-nav="Users">
+                        <div class="stat-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
+                        <div><label>Active contributors</label><h2 id="repContribCount">0</h2><small>Users who uploaded photos</small></div>
+                    </article>
+                    <article class="stat" data-nav="Settings">
+                        <div class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15h10"/><path d="M7 10h4"/></svg></div>
+                        <div><label>Upload size</label><h2 id="repUploadSize">0 MB</h2><small>Compressed file sizes</small></div>
+                    </article>
+                </section>
+
+                <section class="charts">
+                    <article class="panel">
+                        <div class="panel-title">
+                            <div>
+                                <h3>Monthly upload trend</h3>
+                                <p class="panel-sub" id="repTrendSub" style="margin-bottom:0;">0 photos</p>
+                            </div>
+                            <div class="view-switch">
+                                <button type="button" id="repLineBtn" class="active" title="Line chart">📈</button>
+                                <button type="button" id="repBarBtn" title="Bar chart">📊</button>
+                            </div>
+                        </div>
+                        <div class="bar-chart" style="margin-top:16px;">
+                            <div class="yaxis" id="repYAxis"><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span></div>
+                            <div class="line-plot" id="repTrendPlot"></div>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-title"><h3>Albums by category</h3></div>
+                        <p class="panel-sub">Albums receiving uploads in this period</p>
+                        <div class="donut-wrap"><div class="donut" id="repDonut"><div class="donut-text"><strong id="repDonutTotal">0</strong><span>albums</span></div></div></div>
+                        <div class="legend" id="repLegend"></div>
+                    </article>
+                </section>
+
+                <section class="reports-tables">
+                    <article class="panel">
+                        <div class="panel-title" style="margin-bottom:10px;"><h3>Top albums <span style="font-weight:400;color:var(--muted);font-size:13px;">· by uploads</span></h3></div>
+                        <div class="table-wrap">
+                            <table class="rank-table">
+                                <thead><tr><th style="width:32px;">#</th><th>Album</th><th style="text-align:right;">Uploads</th></tr></thead>
+                                <tbody id="repTopAlbumsBody"></tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-title" style="margin-bottom:10px;"><h3>Top contributors <span style="font-weight:400;color:var(--muted);font-size:13px;">· all uploaders</span></h3></div>
+                        <div class="table-wrap">
+                            <table class="rank-table">
+                                <thead><tr><th style="width:32px;">#</th><th>Contributor</th><th style="text-align:right;">Albums</th><th style="text-align:right;">Uploads</th></tr></thead>
+                                <tbody id="repTopContribBody"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+            </section>
+
+            <!-- ================= ACTIVITY LOG ================= -->
+            <section class="view-section" id="view-Activity Log">
+                <div class="page-header"><div><h1>Activity Log</h1><p>Real-time audit trail of all Admin &amp; Contributor events in Firestore.</p></div></div>
+                <div class="panel"><div class="activity-list" id="fullActivityList"></div></div>
+            </section>
+
+            <!-- ================= SETTINGS ================= -->
+            <section class="view-section" id="view-Settings">
+                <div class="page-header"><div><h1>Settings</h1><p>Configure Resource Centre gallery preferences.</p></div></div>
+                <div class="cat-cards-grid" style="margin-top:0;">
+                    <div class="panel">
+                        <h3 style="margin-bottom:14px;">General Settings</h3>
+                        <form id="settingsForm">
+                            <div class="form-field"><label for="setSiteName">Portal Title</label><input id="setSiteName" value="PERODUA Resource Centre"></div>
+                            <div class="form-field"><label for="setStorageLimit">Storage Quota (GB)</label><input id="setStorageLimit" type="number" step="0.5" value="1" min="0.5" max="500"></div>
+                            <button class="btn primary" type="submit" id="saveSettingsBtn">Save to Firestore</button>
+                        </form>
+                    </div>
+                    <div class="panel">
+                        <h3 style="margin-bottom:10px;">Firebase &amp; Sync</h3>
+                        <p style="color:var(--muted);margin-bottom:16px;line-height:1.5;">Connected to <strong>e-gallery-resource-center</strong>. Updates by Administrators and Contributors appear live across both portals.</p>
+                        <button class="btn" type="button" id="reseedBtn">↺ Seed Sample Data (if empty)</button>
+                    </div>
+                </div>
+            </section>
+
+            <p class="footnote"><span class="pill">Firebase connected</span> All albums, photos, #tags, categories, users, and permissions sync live with Cloud Firestore.</p>
+        </div>
+
+        <footer>PERODUA Resource Centre · Connected to Cloud Firestore (Spark Plan).</footer>
+    </main>
+</div>
+
+<div class="context-menu" id="contextMenu"></div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-backdrop" id="albumModal">
+    <div class="modal" style="max-width:720px;">
+        <div class="modal-head"><div><h3 id="albumModalTitle">Create album</h3><p id="albumModalSub">Set up an album and grant contributor upload access.</p></div><button class="modal-close" type="button" onclick="closeModal('albumModal')">×</button></div>
+        <form id="albumForm">
+            <div class="form-row-2">
+                <div>
+                    <div class="form-field"><label for="albumNameInput">Title <span style="color:var(--red);">*</span></label><input id="albumNameInput" placeholder="e.g. Malaysia Auto Show 2026" required></div>
+                    <div class="form-field"><label for="albumDescInput">Description</label><textarea id="albumDescInput" rows="2" placeholder="What is this album about?"></textarea></div>
+                    <div class="form-row-2">
+                        <div class="form-field"><label for="albumCategoryInput">Category <span style="color:var(--red);">*</span></label><select id="albumCategoryInput"></select></div>
+                        <div class="form-field"><label for="albumDateInput">Album date <span style="color:var(--red);">*</span></label><input id="albumDateInput" type="date" required></div>
+                    </div>
+                    <div class="form-field">
+                        <label>Share upload access with Contributors</label>
+                        <div class="share-checklist" id="albumShareList"></div>
+                    </div>
+                    <div class="form-field" id="albumInitPhotosField"><label for="albumInitPhotosInput">Add photos (optional)</label><input id="albumInitPhotosInput" type="file" accept="image/*" multiple></div>
+                </div>
+                <div>
+                    <div class="form-field">
+                        <label>Cover image</label>
+                        <div class="cover-box" id="albumCoverPreview">No cover yet</div>
+                        <input id="albumCoverInput" type="file" accept="image/*" style="display:none;">
+                        <button class="btn" type="button" style="width:100%;justify-content:center;" onclick="document.getElementById('albumCoverInput').click()">🖼 Upload cover</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('albumModal')">Cancel</button><button class="btn primary" type="submit" id="albumSubmitBtn">Create album</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="uploadModal">
+    <div class="modal" style="max-width:620px;">
+        <div class="modal-head"><div><h3>Upload photos</h3><p>Drag &amp; drop images. JPG, PNG, WEBP · auto-compressed for Firestore Spark plan.</p></div><button class="modal-close" type="button" onclick="closeModal('uploadModal')">×</button></div>
+        <form id="uploadPhotoForm">
+            <div class="form-row-2">
+                <div class="form-field"><label for="uploadAlbumSelect">Album <span style="color:var(--red);">*</span></label><select id="uploadAlbumSelect"></select></div>
+                <div class="form-field"><label for="photoTagsInput">Tags (comma separated)</label><input id="photoTagsInput" placeholder="e.g. #launch, #media, #2026"></div>
+            </div>
+            <div class="form-field"><label for="photoDescInput">Description for all photos</label><textarea id="photoDescInput" rows="2" placeholder="Optional caption applied to every photo in this batch"></textarea></div>
+            <input id="photoFileInput" type="file" accept="image/*" multiple style="display:none;">
+            <div class="dropzone" id="uploadDropzone" onclick="document.getElementById('photoFileInput').click()">
+                <div style="font-size:26px;color:var(--red);margin-bottom:6px;">⇧</div>
+                <strong style="display:block;margin-bottom:4px;">Drop photos here or click to browse</strong>
+                <small style="color:var(--muted);" id="uploadQueueLabel">You can add more files at any time</small>
+            </div>
+            <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('uploadModal')">Cancel</button><button class="btn primary" type="submit" id="uploadSubmitBtn">⇧ Upload</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="categoryModal">
+    <div class="modal">
+        <div class="modal-head"><div><h3 id="catModalTitle">New category</h3><p>Categories group albums across Admin &amp; Contributor dashboards.</p></div><button class="modal-close" type="button" onclick="closeModal('categoryModal')">×</button></div>
+        <form id="categoryForm">
+            <div class="cat-preview">
+                <div class="cat-icon-box" id="catPreviewIcon" style="background:#ffe8e9;color:#df2029;">📁</div>
+                <div><strong id="catPreviewName" style="display:block;font-size:14px;">Category name</strong><small id="catPreviewDesc" style="color:var(--muted);font-size:12px;">Short description</small></div>
+            </div>
+            <div class="form-field"><label for="catNameInput">Name</label><input id="catNameInput" placeholder="Enter category name" required></div>
+            <div class="form-field"><label for="catDescInput">Description</label><textarea id="catDescInput" rows="2" placeholder="Describe what albums belong here..."></textarea></div>
+            <div class="form-field"><label>Icon</label><div class="icon-grid" id="catIconPicker"></div></div>
+            <div class="form-field"><label>Colour</label><div class="color-row" id="catColorPicker"></div></div>
+            <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('categoryModal')">Cancel</button><button class="btn primary" type="submit" id="catSubmitBtn">Create category</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="userModal">
+    <div class="modal">
+        <div class="modal-head"><div><h3>Add user</h3><p>Creates a Firebase Auth account &amp; Firestore profile without signing you out.</p></div><button class="modal-close" type="button" onclick="closeModal('userModal')">×</button></div>
+        <form id="addUserForm">
+            <div class="form-field"><label for="newUserName">Full name</label><input id="newUserName" required></div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="newUserEmail">Email</label><input id="newUserEmail" type="email" required></div>
+                <div class="form-field"><label for="newUserDept">Department</label><input id="newUserDept" required></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-field">
+                    <label for="newUserRole">Role</label>
+                    <select id="newUserRole"><option value="Contributor">Contributor</option><option value="Editor">Editor</option><option value="Viewer">Viewer</option><option value="Administrator">Administrator</option></select>
+                </div>
+                <div class="form-field">
+                    <label for="newUserStatus">Status</label>
+                    <select id="newUserStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+                </div>
+            </div>
+            <p id="roleHelperText" style="font-size:12px;color:var(--muted);margin:-4px 0 12px;">Creates albums and uploads photos; manages only their own content.</p>
+            <div class="form-field"><label for="newUserPass">Initial password</label><input id="newUserPass" type="password" minlength="6" placeholder="At least 6 characters" required></div>
+            <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('userModal')">Cancel</button><button class="btn primary" type="submit" id="addUserSubmitBtn">Add user</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="lightboxModal">
+    <div class="modal modal-lightbox">
+        <div class="lightbox-grid">
+            <div class="lightbox-media">
+                <img id="lbImg" src="" alt="">
+                <button class="lb-arrow prev" id="lbPrevBtn" type="button">‹</button>
+                <button class="lb-arrow next" id="lbNextBtn" type="button">›</button>
+                <span class="lb-counter" id="lbCounter">1/1</span>
+            </div>
+            <div class="lightbox-side">
+                <div class="modal-head" style="margin-bottom:6px;"><h3 id="lbTitle">Photo Title</h3><button class="modal-close" type="button" onclick="closeModal('lightboxModal')">×</button></div>
+                <p id="lbDesc" style="font-size:13px;color:var(--muted);line-height:1.45;"></p>
+                <div class="lb-tags" id="lbTags"></div>
+                <div class="lb-uploader"><div class="avatar" id="lbAvatar">FA</div><div><strong id="lbUploader" style="font-size:13px;display:block;">Farah Aziz</strong><small id="lbUploadedAt" style="font-size:11px;color:var(--muted);">Uploaded</small></div></div>
+                <div class="lb-meta-table" id="lbMeta"></div>
+                <div class="lb-actions">
+                    <button class="btn" type="button" id="lbDownloadBtn">⇩ Download</button>
+                    <button class="btn" type="button" id="lbCoverBtn">🖼 Set as cover</button>
+                    <button class="btn" type="button" id="lbEditBtn">✎ Edit</button>
+                    <button class="btn danger-outline" type="button" id="lbDeleteBtn">🗑 Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="editPhotoModal">
+    <div class="modal">
+        <div class="modal-head"><div><h3>Edit photo details</h3><p>Update title, description, location or #tags.</p></div><button class="modal-close" type="button" onclick="closeModal('editPhotoModal')">×</button></div>
+        <form id="editPhotoForm">
+            <div class="form-field"><label for="editPhotoTitle">Title</label><input id="editPhotoTitle" required></div>
+            <div class="form-field"><label for="editPhotoDesc">Description</label><textarea id="editPhotoDesc" rows="2"></textarea></div>
+            <div class="form-field"><label for="editPhotoLocation">Location</label><input id="editPhotoLocation"></div>
+            <div class="form-field"><label for="editPhotoTags">Tags (comma separated)</label><input id="editPhotoTags" placeholder="e.g. #team, #2026"></div>
+            <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('editPhotoModal')">Cancel</button><button class="btn primary" type="submit" id="editPhotoSubmitBtn">Save</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="logoutModal">
+    <div class="modal">
+        <div class="modal-head"><div><h3>Sign Out</h3><p>End your current Firebase session.</p></div><button class="modal-close" type="button" onclick="closeModal('logoutModal')">×</button></div>
+        <p style="color:var(--muted);line-height:1.5;">Are you sure you want to sign out of <strong>PERODUA Resource Centre</strong>?</p>
+        <div class="modal-actions"><button class="btn" type="button" onclick="closeModal('logoutModal')">Stay Signed In</button><button class="btn primary" type="button" id="confirmLogoutBtn">Sign Out</button></div>
+    </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    sendPasswordResetEmail,
+    updateProfile,
+    signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+    initializeFirestore,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    setDoc,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    query,
+    limit,
+    orderBy,
+    onSnapshot,
+    writeBatch,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// ============================================================================
+// 1. SHARED FIREBASE CONFIG
+// ============================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDYUp9W3MKG9Q8lbBTbA479F22cZFUPJKw",
+  authDomain: "e-gallery-resource-center.firebaseapp.com",
+  projectId: "e-gallery-resource-center",
+  storageBucket: "e-gallery-resource-center.firebasestorage.app",
+  messagingSenderId: "336722227294",
+  appId: "1:336722227294:web:40631725197ad3465b84cf",
+  measurementId: "G-91ST58CK61"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+
+const secondaryApp = initializeApp(firebaseConfig, "AdminUserCreator");
+const secondaryAuth = getAuth(secondaryApp);
+
+const CAT_ICONS = ["📅","🏢","📖","👥","📷","🚗","🏭","🍃","🎓","🏆","🎗","📢","📰","❤","💼","📁"];
+const CAT_COLORS = ["#df2029","#14234b","#1683ca","#e38d15","#16a34a","#0d9488","#64748b","#ec4899"];
+const FALLBACK_IMG = "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80";
+
+const ROLE_HINTS = {
+    Contributor: "Creates albums and uploads photos; manages only their own content.",
+    Editor: "Can edit and organize albums and photos across the gallery.",
+    Viewer: "Read-only access to browse and download approved photos.",
+    Administrator: "Full system access including user accounts, categories, and settings."
+};
+
+let currentUser = null;
+let unsubscribers = [];
+let pendingSignupProfile = null;
+
+const state = {
+    currentPage: "Dashboard",
+    activeAlbumId: null,
+    editingAlbumId: null,
+    editingCatId: null,
+    globalSearch: "",
+    albumCatTab: "All Albums",
+    albumViewMode: "grid",
+    photoViewMode: "grid",
+    detailViewMode: "grid",
+    reportChartMode: "line",
+    selectedPhotoIds: new Set(),
+    lightboxList: [],
+    lightboxIndex: 0,
+    chartYear: "2025",
+    storageLimitGB: 1.0,
+    portalTitle: "PERODUA Resource Centre",
+    pendingCoverFile: null,
+    pendingCoverPreviewUrl: "",
+    queuedUploadFiles: [],
+    categories: [],
+    albums: [],
+    photos: [],
+    users: [],
+    activities: [],
+    notifications: [
+        { id: 1, text: "Connected live to Cloud Firestore (Spark Plan).", time: "Now", unread: true }
+    ]
+};
+
+// ============================================================================
+// 2. UNIFIED LOGIN PORTAL LOGIC
+// ============================================================================
+function showAuthError(msg) {
+    document.getElementById("authSuccess").classList.remove("show");
+    const el = document.getElementById("authError");
+    el.textContent = msg;
+    el.classList.add("show");
+}
+function showAuthSuccess(msg) {
+    document.getElementById("authError").classList.remove("show");
+    const el = document.getElementById("authSuccess");
+    el.textContent = msg;
+    el.classList.add("show");
+}
+function switchAuthView(view) {
+    document.getElementById("authError").classList.remove("show");
+    document.getElementById("authSuccess").classList.remove("show");
+    document.getElementById("signInForm").style.display = view === "signin" ? "block" : "none";
+    document.getElementById("signUpForm").style.display = view === "signup" ? "block" : "none";
+    document.getElementById("forgotForm").style.display = view === "forgot" ? "block" : "none";
+
+    const h = document.getElementById("authHeading");
+    const s = document.getElementById("authSubheading");
+    if (view === "signin") {
+        h.textContent = "Perodua Resource Centre";
+        s.textContent = "Photo Gallery & Album Management System";
+    } else if (view === "signup") {
+        h.textContent = "Create Account";
+        s.textContent = "Register a Contributor account for Perodua Resource Centre";
+    } else {
+        h.textContent = "Reset Password";
+        s.textContent = "Enter your email to receive a password reset link";
+        document.getElementById("resetEmail").value = document.getElementById("loginEmail").value.trim();
+    }
+}
+
+document.getElementById("openForgotBtn").addEventListener("click", () => switchAuthView("forgot"));
+document.getElementById("openSignUpBtn").addEventListener("click", () => switchAuthView("signup"));
+document.getElementById("backFromSignUpBtn").addEventListener("click", () => switchAuthView("signin"));
+document.getElementById("backToSignInBtn").addEventListener("click", () => switchAuthView("signin"));
+
+const EYE_OPEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+const EYE_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+document.querySelectorAll("[data-toggle-pass]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const inp = document.getElementById(btn.dataset.togglePass);
+        const showing = inp.type === "text";
+        inp.type = showing ? "password" : "text";
+        btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        btn.innerHTML = showing ? EYE_OPEN : EYE_OFF;
+    });
+});
+
+function friendlyAuthError(err) {
+    const code = err?.code || "";
+    const map = {
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/user-not-found": "No Firebase account found with this email.",
+        "auth/wrong-password": "Incorrect password.",
+        "auth/email-already-in-use": "An account with this email already exists. Please Log In.",
+        "auth/weak-password": "Password must be at least 6 characters long.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/network-request-failed": "Network error. Check your internet connection.",
+        "auth/too-many-requests": "Too many attempts. Please wait a moment."
+    };
+    return map[code] || (err?.message || "Authentication failed.").replace("Firebase: ", "");
+}
+
+document.getElementById("signInForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("loginBtn");
+    document.getElementById("authError").classList.remove("show");
+    btn.disabled = true; btn.textContent = "Logging in...";
+    try {
+        await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPass").value);
+    } catch (err) {
+        showAuthError(friendlyAuthError(err));
+    } finally {
+        btn.disabled = false; btn.textContent = "Log In";
+    }
+});
+
+document.getElementById("signUpForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("regBtn");
+    const name = document.getElementById("regName").value.trim();
+    const dept = document.getElementById("regDept").value;
+    const email = document.getElementById("regEmail").value.trim();
+    const pass = document.getElementById("regPass").value;
+    const confirmPass = document.getElementById("regPassConfirm").value;
+
+    if (pass !== confirmPass) return showAuthError("Passwords do not match.");
+
+    document.getElementById("authError").classList.remove("show");
+    btn.disabled = true; btn.textContent = "Creating account...";
+    pendingSignupProfile = { name, dept, email };
+    try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        await setDoc(doc(db, "users", cred.user.uid), {
+            name, email, dept, role: "Contributor", status: "Active", createdAt: serverTimestamp()
+        });
+    } catch (err) {
+        pendingSignupProfile = null;
+        showAuthError(friendlyAuthError(err));
+    } finally {
+        btn.disabled = false; btn.textContent = "Create Account";
+    }
+});
+
+document.getElementById("forgotForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("resetBtn");
+    const email = document.getElementById("resetEmail").value.trim();
+    btn.disabled = true; btn.textContent = "Sending...";
+    try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthSuccess(`Password reset link sent to ${email}.`);
+    } catch (err) {
+        showAuthError(friendlyAuthError(err));
+    } finally {
+        btn.disabled = false; btn.textContent = "Send Reset Link";
+    }
+});
+
+async function redirectNonAdmin() {
+    const candidates = ["index-cont.html", "index.html"];
+    for (const file of candidates) {
+        try {
+            const res = await fetch(file, { method: "HEAD" });
+            if (res.ok) { window.location.href = file; return; }
+        } catch {}
+    }
+    window.location.href = "index-cont.html";
+}
+
+async function ensureUserProfile(user) {
+    const userRef = doc(db, "users", user.uid);
+    const snap = await getDoc(userRef);
+    const nowDisplay = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + ", " + new Date().toTimeString().slice(0, 5);
+    if (!snap.exists()) {
+        const isAdmin = (user.email || "").toLowerCase().includes("farah") || (user.email || "").toLowerCase().includes("admin");
+        const profile = {
+            name: pendingSignupProfile?.name || user.displayName || (isAdmin ? "Farah Aziz" : "Contributor"),
+            email: user.email,
+            dept: pendingSignupProfile?.dept || "Corporate Communications",
+            role: isAdmin ? "Administrator" : "Contributor",
+            status: "Active",
+            lastSignIn: nowDisplay,
+            createdAt: serverTimestamp()
+        };
+        pendingSignupProfile = null;
+        await setDoc(userRef, profile);
+        return { uid: user.uid, ...profile };
+    }
+    const data = snap.data();
+    if (data.status === "Inactive") {
+        await signOut(auth);
+        throw new Error("Your account is Inactive. Please contact an Administrator.");
+    }
+    await updateDoc(userRef, { lastSignIn: nowDisplay }).catch(() => {});
+    return { uid: user.uid, ...data };
+}
+
+async function seedDatabaseIfEmpty(uid, userName) {
+    const checkSnap = await getDocs(query(collection(db, "categories"), limit(1)));
+    if (!checkSnap.empty) return;
+
+    const batch = writeBatch(db);
+    const seedCategories = [
+        { id: "events", name: "Events", desc: "Corporate events, launches, celebrations and exhibitions.", icon: "📅", color: "#df2029", latest: "19 Jun 2025" },
+        { id: "facilities", name: "Facilities", desc: "Buildings, plants, offices and Resource Centre spaces.", icon: "🏢", color: "#14234b", latest: "08 Apr 2025" },
+        { id: "publications", name: "Publications", desc: "Annual reports, brochures, newsletters and printed media.", icon: "📖", color: "#1683ca", latest: "24 Jun 2025" },
+        { id: "activities", name: "Activities", desc: "CSR programmes, training, campaigns and staff activities.", icon: "👥", color: "#e38d15", latest: "06 Jun 2025" }
+    ];
+    seedCategories.forEach(c => { const { id, ...data } = c; batch.set(doc(db, "categories", id), data); });
+
+    const seedAlbums = [
+        { id: "alb-1", title: "Internal Newsletter Q2 2025", desc: "Photography commissioned for the Q2 staff newsletter.", category: "Publications", ownerId: "seed-siti", owner: "Siti Aminah", sharedWith: [], isoDate: "2025-06-24", date: "24 Jun 2025", year: "2025", cover: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80" },
+        { id: "alb-2", title: "Media Test Drive 2025", desc: "Media test drive programme and product briefings.", category: "Events", ownerId: uid, owner: userName, sharedWith: [], isoDate: "2025-06-19", date: "19 Jun 2025", year: "2025", cover: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" },
+        { id: "alb-3", title: "New Model Launch 2025", desc: "Media and public launch of the new model line-up.", category: "Events", ownerId: "seed-aisyah", owner: "Nur Aisyah", sharedWith: [], isoDate: "2025-06-10", date: "10 Jun 2025", year: "2025", cover: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80" },
+        { id: "alb-4", title: "Team Building Retreat 2025", desc: "Outdoor team challenges and bonding activities.", category: "Activities", ownerId: "seed-weiming", owner: "Lee Wei Ming", sharedWith: [], isoDate: "2025-06-06", date: "06 Jun 2025", year: "2025", cover: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80" },
+        { id: "alb-5", title: "Malaysia Auto Show 2025", desc: "Exhibition booth, model showcase and visitor highlights.", category: "Events", ownerId: "seed-aisyah", owner: "Nur Aisyah", sharedWith: [], isoDate: "2025-05-15", date: "15 May 2025", year: "2025", cover: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" },
+        { id: "alb-6", title: "CSR Activities", desc: "Community outreach and volunteerism initiatives.", category: "Activities", ownerId: uid, owner: userName, sharedWith: [], isoDate: "2025-04-18", date: "18 Apr 2025", year: "2025", cover: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80" },
+        { id: "alb-9", title: "Rawang Plant Facilities", desc: "Manufacturing line and engineering workshops.", category: "Facilities", ownerId: "seed-hafiz", owner: "Hafiz Rahman", sharedWith: [], isoDate: "2025-04-08", date: "08 Apr 2025", year: "2025", cover: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80" }
+    ];
+    seedAlbums.forEach(a => { const { id, ...data } = a; batch.set(doc(db, "albums", id), { ...data, createdAt: serverTimestamp() }); });
+
+    const seedPhotos = [
+        { id: "ph-1", albumId: "alb-4", title: "Outdoor games 059", desc: "Outdoor games — Team Building Retreat 2025.", tags: ["#team", "#2025"], uploaderId: "seed-weiming", uploader: "Lee Wei Ming", uploadedAt: "30 Jun 2025, 16:02", isoDate: "2025-06-30", date: "30 Jun 2025", year: "2025", dims: "1280 x 853px", sizeBytes: 2726297, size: "2.6 MB", format: "JPEG", dateTaken: "29 Jun 2025", location: "Janda Baik, Pahang", url: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80" },
+        { id: "ph-2", albumId: "alb-1", title: "Financial highlights 027", desc: "Editorial flatlay — Internal Newsletter Q2 2025.", tags: ["#report", "#q2"], uploaderId: "seed-siti", uploader: "Siti Aminah", uploadedAt: "30 Jun 2025, 15:40", isoDate: "2025-06-30", date: "30 Jun 2025", year: "2025", dims: "1600 x 1066px", sizeBytes: 4823449, size: "4.6 MB", format: "JPEG", dateTaken: "24 Jun 2025", location: "Rawang HQ", url: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80" },
+        { id: "ph-3", albumId: "alb-3", title: "Stage moment 012", desc: "Stage presentation — New Model Launch 2025.", tags: ["#launch", "#stage"], uploaderId: "seed-aisyah", uploader: "Nur Aisyah", uploadedAt: "30 Jun 2025, 15:10", isoDate: "2025-06-30", date: "30 Jun 2025", year: "2025", dims: "1920 x 1280px", sizeBytes: 3670016, size: "3.5 MB", format: "JPEG", dateTaken: "10 Jun 2025", location: "KLCC, Kuala Lumpur", url: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80" },
+        { id: "ph-5", albumId: "alb-2", title: "Media preview 017", desc: "Media test drive showcase.", tags: ["#media", "#drive"], uploaderId: uid, uploader: userName, uploadedAt: "29 Jun 2025, 17:40", isoDate: "2025-06-29", date: "29 Jun 2025", year: "2025", dims: "1600 x 1067px", sizeBytes: 3565158, size: "3.4 MB", format: "JPEG", dateTaken: "29 Jun 2025", location: "Sepang Circuit", url: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" },
+        { id: "ph-7", albumId: "alb-6", title: "CSR outreach 009", desc: "Community tree planting initiative.", tags: ["#csr", "#green"], uploaderId: uid, uploader: userName, uploadedAt: "18 Apr 2025, 11:00", isoDate: "2025-04-18", date: "18 Apr 2025", year: "2025", dims: "1600 x 1067px", sizeBytes: 2936012, size: "2.8 MB", format: "JPEG", dateTaken: "18 Apr 2025", location: "Hulu Selangor", url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80" }
+    ];
+    seedPhotos.forEach(p => { const { id, ...data } = p; batch.set(doc(db, "photos", id), { ...data, createdAt: serverTimestamp() }); });
+    batch.set(doc(db, "activities", "act-init-1"), { userId: uid, user: userName, initials: initialsOf(userName), action: "initialized gallery", createdAt: serverTimestamp() });
+    await batch.commit();
+    showToast("Sample Firestore collections initialized!");
+}
+
+function startRealtimeSync() {
+    unsubscribers.forEach(u => u());
+    unsubscribers = [];
+
+    unsubscribers.push(onSnapshot(collection(db, "categories"), (snap) => {
+        state.categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+    }));
+
+    unsubscribers.push(onSnapshot(query(collection(db, "albums"), orderBy("createdAt", "desc")), (snap) => {
+        state.albums = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+    }));
+
+    unsubscribers.push(onSnapshot(query(collection(db, "photos"), orderBy("createdAt", "desc")), (snap) => {
+        state.photos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+    }));
+
+    unsubscribers.push(onSnapshot(collection(db, "users"), (snap) => {
+        state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+    }));
+
+    unsubscribers.push(onSnapshot(query(collection(db, "activities"), orderBy("createdAt", "desc"), limit(50)), (snap) => {
+        state.activities = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderDashboard();
+        renderActivityAndNotifs();
+    }));
+
+    unsubscribers.push(onSnapshot(doc(db, "settings", "gallery"), (snap) => {
+        if (snap.exists()) {
+            const s = snap.data();
+            if (s.portalTitle) { state.portalTitle = s.portalTitle; document.getElementById("setSiteName").value = s.portalTitle; }
+            if (s.storageLimitGB) { state.storageLimitGB = Number(s.storageLimitGB); document.getElementById("setStorageLimit").value = s.storageLimitGB; }
+            renderDashboard();
+        }
+    }));
+}
+
+onAuthStateChanged(auth, async (user) => {
+    const authOverlay = document.getElementById("authOverlay");
+    if (!user) {
+        unsubscribers.forEach(u => u());
+        unsubscribers = [];
+        currentUser = null;
+        authOverlay.classList.remove("hidden");
+        return;
+    }
+
+    try {
+        currentUser = await ensureUserProfile(user);
+
+        if (currentUser.role !== "Administrator") {
+            showToast("Redirecting to Contributor Dashboard...");
+            await redirectNonAdmin();
+            return;
+        }
+
+        authOverlay.classList.add("hidden");
+        document.getElementById("topAvatar").textContent = initialsOf(currentUser.name);
+        document.getElementById("topUserName").textContent = currentUser.name;
+        document.getElementById("topUserRole").textContent = currentUser.role;
+        document.getElementById("sidebarRoleLabel").textContent = currentUser.role;
+        document.getElementById("dropdownUserHeader").textContent = `${currentUser.name} · ${currentUser.role}`;
+        document.getElementById("welcomeHeading").textContent = `Welcome back, ${currentUser.name.split(" ")[0]} 👋`;
+
+        await seedDatabaseIfEmpty(currentUser.uid, currentUser.name);
+        startRealtimeSync();
+        await logActivity("signed in");
+    } catch (err) {
+        console.error(err);
+        showAuthError(err.message);
+    }
+});
+
+// ============================================================================
+// 3. HELPERS & IMAGE COMPRESSION
+// ============================================================================
+function showToast(msg) {
+    const wrap = document.getElementById("toastWrap");
+    const el = document.createElement("div");
+    el.className = "toast"; el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+}
+function openModal(id) { document.getElementById(id).classList.add("show"); }
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+function initialsOf(name) { return (name || "U").split(" ").filter(Boolean).map(p => p[0]).join("").slice(0, 2).toUpperCase(); }
+function formatStorageSize(bytes) {
+    if (!bytes) return "0 MB";
+    const gb = bytes / (1024 * 1024 * 1024);
+    if (gb >= 0.1) return `${gb.toFixed(2)} GB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+function getAlbumById(id) { return state.albums.find(a => a.id === id); }
+function getAlbumPhotoCount(album) { return state.photos.filter(p => p.albumId === album.id).length; }
+function getCategoryColor(catName) { return state.categories.find(c => c.name === catName)?.color || "#df2029"; }
+function catPillStyle(catName) { const col = getCategoryColor(catName); return `background:${col}1a;color:${col};`; }
+function normalizeTag(tag) {
+    const clean = String(tag || "").trim().replace(/^#+/, "").toLowerCase();
+    return clean ? `#${clean}` : "";
+}
+function matchesPhotoSearch(photo, rawQuery) {
+    const q = (rawQuery || "").trim().toLowerCase();
+    if (!q) return true;
+    const alb = getAlbumById(photo.albumId);
+    const normTags = (photo.tags || []).map(normalizeTag).filter(Boolean);
+    const searchable = `${photo.title || ""} ${photo.desc || ""} ${photo.location || ""} ${photo.uploader || ""} ${alb ? alb.title : ""} ${normTags.join(" ")}`.toLowerCase();
+    const tokens = q.split(/[\s,]+/).filter(Boolean);
+    return tokens.every(tok => tok.startsWith("#") ? normTags.some(t => t.includes(tok)) : searchable.includes(tok));
+}
+function searchByTag(tag) {
+    const cleanTag = normalizeTag(tag);
+    if (!cleanTag) return;
+    closeModal("lightboxModal");
+    document.getElementById("photoSearchInput").value = cleanTag;
+    if (state.currentPage !== "Photos") navigateTo("Photos");
+    else renderPhotosPage();
+}
+async function logActivity(action) {
+    if (!currentUser) return;
+    try {
+        await addDoc(collection(db, "activities"), {
+            userId: currentUser.uid, user: currentUser.name, initials: initialsOf(currentUser.name),
+            action, createdAt: serverTimestamp()
+        });
+    } catch (e) { console.warn("Activity log skipped:", e.message); }
+}
+function formatActivityTime(ts) {
+    if (!ts || typeof ts.toDate !== "function") return "Just now";
+    const diffSec = Math.floor((Date.now() - ts.toDate().getTime()) / 1000);
+    if (diffSec < 60) return "Just now";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)} min ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} hr ago`;
+    return ts.toDate().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+function compressImageToDataUrl(file, maxDim = 1000) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error(`Unsupported format: ${file.name}`));
+            img.onload = () => {
+                let w = img.naturalWidth, h = img.naturalHeight;
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+                let quality = 0.75;
+                let dataUrl = canvas.toDataURL("image/jpeg", quality);
+                while (dataUrl.length > 750000 && quality > 0.3) {
+                    quality -= 0.15; dataUrl = canvas.toDataURL("image/jpeg", quality);
+                }
+                resolve({ dataUrl, width: w, height: h, sizeBytes: Math.round((dataUrl.length * 3) / 4) });
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+// ============================================================================
+// 4. SIDEBAR & NAVIGATION
+// ============================================================================
+const sidebar = document.getElementById("sidebar");
+const main = document.getElementById("main");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+document.getElementById("menuToggle").addEventListener("click", () => {
+    if (window.innerWidth > 900) { sidebar.classList.toggle("collapsed"); main.classList.toggle("expanded"); }
+    else { sidebar.classList.toggle("open"); sidebarOverlay.classList.toggle("show"); }
+});
+function closeMobileDrawer() { sidebar.classList.remove("open"); sidebarOverlay.classList.remove("show"); }
+sidebarOverlay.addEventListener("click", closeMobileDrawer);
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 900) closeMobileDrawer();
+    else { sidebar.classList.remove("collapsed"); main.classList.remove("expanded"); }
+});
+
+function renderBreadcrumb() {
+    const el = document.getElementById("breadcrumb");
+    if (state.currentPage === "AlbumDetail" && state.activeAlbumId) {
+        const alb = getAlbumById(state.activeAlbumId);
+        el.innerHTML = `<button class="crumb-link" onclick="navigateTo('Dashboard')">Home</button><span>›</span><button class="crumb-link" onclick="navigateTo('Albums')">Albums</button><span>›</span><strong>${alb ? alb.title : "Album"}</strong>`;
+    } else {
+        el.innerHTML = `<button class="crumb-link" onclick="navigateTo('Dashboard')">Home</button><span>›</span><strong>${state.currentPage}</strong>`;
+    }
+}
+function navigateTo(pageName, albumId = null) {
+    state.currentPage = pageName;
+    if (albumId !== null) state.activeAlbumId = albumId;
+    state.selectedPhotoIds.clear();
+
+    const navTarget = pageName === "AlbumDetail" ? "Albums" : pageName;
+    document.querySelectorAll("#sidebarNav a[data-page]").forEach(a => a.classList.toggle("active", a.dataset.page === navTarget));
+    document.querySelectorAll(".view-section").forEach(sec => sec.classList.toggle("active", sec.id === "view-" + pageName));
+
+    if (window.innerWidth <= 900) closeMobileDrawer();
+    renderBreadcrumb();
+    renderAll();
+}
+document.querySelectorAll("#sidebarNav a[data-page]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); navigateTo(a.dataset.page); }));
+document.getElementById("brandHome").addEventListener("click", () => navigateTo("Dashboard"));
+document.addEventListener("click", e => {
+    const navTrigger = e.target.closest("[data-nav]");
+    if (navTrigger && !navTrigger.closest("#sidebarNav")) { e.preventDefault(); closeDropdowns(); navigateTo(navTrigger.dataset.nav); }
+});
+
+// ============================================================================
+// 5. RENDERERS
+// ============================================================================
+function renderDonut(donutId, totalId, legendId, items) {
+    const total = items.reduce((s, x) => s + x.value, 0);
+    document.getElementById(totalId).textContent = total.toLocaleString();
+    if (total === 0) {
+        document.getElementById(donutId).style.background = "#e2e8f0";
+    } else {
+        let acc = 0;
+        const stops = items.filter(it => it.value > 0).map(it => {
+            const start = (acc / total) * 100;
+            acc += it.value;
+            const end = (acc / total) * 100;
+            return `${it.color} ${start.toFixed(1)}% ${(end - 0.8).toFixed(1)}%, #ffffff ${(end - 0.8).toFixed(1)}% ${end.toFixed(1)}%`;
+        });
+        document.getElementById(donutId).style.background = `conic-gradient(${stops.join(", ")})`;
+    }
+    document.getElementById(legendId).innerHTML = items.map(it => `
+        <button type="button" style="color:${it.color}" onclick="jumpToCategory('${it.name}')">
+            <i class="dot" style="background:${it.color}"></i> ${it.name} (${it.value})
+        </button>
+    `).join("");
+}
+
+function jumpToCategory(catName) { state.albumCatTab = catName; navigateTo("Albums"); }
+
+function renderDashboard() {
+    if (!currentUser) return;
+    const activeUsers = state.users.filter(u => u.status === "Active").length;
+    const totalBytes = state.photos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+
+    document.getElementById("dashAlbums").textContent = state.albums.length.toLocaleString();
+    document.getElementById("dashPhotos").textContent = state.photos.length.toLocaleString();
+    document.getElementById("dashCats").textContent = state.categories.length;
+    document.getElementById("dashCatCount").textContent = `${state.categories.length} categories`;
+    document.getElementById("dashCatNames").textContent = state.categories.slice(0, 3).map(c => c.name).join(", ") || "—";
+    document.getElementById("dashUsers").textContent = state.users.length;
+    document.getElementById("dashActiveUsers").textContent = `${activeUsers} active`;
+
+    const quotaBytes = state.storageLimitGB * 1024 * 1024 * 1024;
+    const pct = Math.min(100, (totalBytes / quotaBytes) * 100);
+    document.getElementById("storageText").textContent = `${formatStorageSize(totalBytes)} / ${state.storageLimitGB.toFixed(2)} GB`;
+    document.getElementById("storageBar").style.width = `${pct.toFixed(1)}%`;
+
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const yearPhotos = state.photos.filter(p => p.year === state.chartYear);
+    const counts = new Array(12).fill(0);
+    yearPhotos.forEach(p => {
+        const m = parseInt((p.isoDate || "").slice(5, 7), 10);
+        if (m >= 1 && m <= 12) counts[m - 1]++;
+    });
+    const niceMax = Math.ceil(Math.max(4, ...counts) / 4) * 4;
+    document.getElementById("barYAxis").innerHTML = [niceMax, niceMax * 0.75, niceMax * 0.5, niceMax * 0.25, 0].map(v => `<span>${v}</span>`).join("");
+    let latestIdx = -1;
+    counts.forEach((c, i) => { if (c > 0) latestIdx = i; });
+    document.getElementById("chartSub").textContent = `${yearPhotos.length} photos in ${state.chartYear}${latestIdx >= 0 ? " · latest: " + months[latestIdx] : ""}`;
+    document.getElementById("barPlot").innerHTML = counts.map((v, i) => `
+        <div class="bar-col"><div class="bar" style="height:${(v / niceMax) * 100}%" data-val="${months[i]}: ${v} photos"></div><label>${months[i]}</label></div>
+    `).join("");
+
+    renderDonut("dashDonut", "dashDonutTotal", "dashLegend",
+        state.categories.map(c => ({ name: c.name, color: c.color, value: state.albums.filter(a => a.category === c.name).length }))
+    );
+
+    const dashPhotos = state.photos.filter(p => matchesPhotoSearch(p, state.globalSearch)).slice(0, 8);
+    document.getElementById("dashboardPhotoGrid").innerHTML = dashPhotos.length
+        ? dashPhotos.map(p => photoCardHTML(p, dashPhotos)).join("")
+        : `<div class="empty-state">No photos match "${state.globalSearch}".</div>`;
+
+    document.getElementById("dashboardActivityList").innerHTML = state.activities.slice(0, 5).map(a => `
+        <div class="activity"><div class="activity-avatar">${a.initials || initialsOf(a.user)}</div><div><p><strong>${a.user}</strong> ${a.action}</p><small>${formatActivityTime(a.createdAt)}</small></div></div>
+    `).join("") || `<div style="color:var(--muted);font-size:13px;">No recent activity yet.</div>`;
+}
+
+function getFilteredAlbums() {
+    const q = (document.getElementById("albumSearchInput").value || state.globalSearch).toLowerCase();
+    const yr = document.getElementById("albumYearFilter").value;
+    const sort = document.getElementById("albumSort").value;
+    const mine = document.getElementById("albumMineToggle").checked;
+
+    let list = state.albums.filter(a => {
+        if (state.albumCatTab !== "All Albums" && a.category !== state.albumCatTab) return false;
+        if (yr !== "All" && a.year !== yr) return false;
+        if (mine && (!currentUser || a.ownerId !== currentUser.uid)) return false;
+        if (q && !(`${a.title} ${a.desc} ${a.owner} ${a.category}`).toLowerCase().includes(q)) return false;
+        return true;
+    });
+    if (sort === "az") list.sort((a, b) => a.title.localeCompare(b.title));
+    else if (sort === "newest") list.sort((a, b) => (b.isoDate || "").localeCompare(a.isoDate || ""));
+    else if (sort === "oldest") list.sort((a, b) => (a.isoDate || "").localeCompare(b.isoDate || ""));
+    return list;
+}
+
+function renderAlbums() {
+    const tabs = ["All Albums", ...state.categories.map(c => c.name)];
+    document.getElementById("albumCatTabs").innerHTML = tabs.map(t => `<button type="button" class="tab-btn ${state.albumCatTab === t ? "active" : ""}" onclick="setAlbumTab('${t}')">${t}</button>`).join("");
+
+    const list = getFilteredAlbums();
+    const wrap = document.getElementById("albumsContainer");
+    if (!list.length) { wrap.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);">No albums found matching your filter.</div>`; return; }
+
+    if (state.albumViewMode === "grid") {
+        wrap.innerHTML = `<div class="album-grid">${list.map(a => {
+            const sharedCnt = Array.isArray(a.sharedWith) ? a.sharedWith.length : 0;
+            return `
+            <article class="album-card" onclick="navigateTo('AlbumDetail', '${a.id}')">
+                <div class="album-cover">
+                    <img src="${a.cover || FALLBACK_IMG}" alt="${a.title}" onerror="this.src='${FALLBACK_IMG}'">
+                    <button class="card-kebab" type="button" onclick="openAlbumMenu(event, '${a.id}')">⋮</button>
+                    <span class="album-count-badge">🖼 ${getAlbumPhotoCount(a)} photos</span>
+                    ${sharedCnt ? `<span class="shared-badge">Shared (${sharedCnt})</span>` : ""}
+                </div>
+                <div class="album-body"><h4>${a.title}</h4><div class="album-meta"><span class="cat-pill" style="${catPillStyle(a.category)}">${a.category}</span><span>📅 ${a.date}</span></div></div>
+            </article>
+        `;
+        }).join("")}</div>`;
+    } else {
+        wrap.innerHTML = `<div class="panel" style="padding:0;overflow:hidden;"><div class="table-wrap"><table class="data-table"><tbody>${list.map(a => `
+            <tr onclick="navigateTo('AlbumDetail', '${a.id}')">
+                <td><div style="display:flex;align-items:center;gap:12px;"><img class="table-thumb" src="${a.cover || FALLBACK_IMG}" alt="" onerror="this.src='${FALLBACK_IMG}'"><div><strong>${a.title}</strong><div style="font-size:12px;color:var(--muted);">${a.desc || ""}</div></div></div></td>
+                <td><span class="cat-pill" style="${catPillStyle(a.category)}">${a.category}</span></td>
+                <td style="color:var(--muted);white-space:nowrap;">${getAlbumPhotoCount(a)} photos</td>
+                <td style="color:var(--muted);white-space:nowrap;">${a.date}</td>
+                <td><div class="user-cell"><div class="avatar">${initialsOf(a.owner)}</div><span>${a.owner}</span></div></td>
+                <td style="width:44px;text-align:right;"><button type="button" class="link-btn" style="color:var(--muted);font-size:16px;" onclick="openAlbumMenu(event, '${a.id}')">⋮</button></td>
+            </tr>`).join("")}</tbody></table></div></div>`;
+    }
+}
+
+function setAlbumTab(tab) { state.albumCatTab = tab; renderAlbums(); }
+function openAlbumMenu(e, albumId) {
+    e.stopPropagation();
+    document.getElementById("contextMenu").innerHTML = `
+        <button type="button" onclick="navigateTo('AlbumDetail', '${albumId}'); hideContextMenu()">Open album</button>
+        <button type="button" onclick="openUploadModal('${albumId}'); hideContextMenu()">⇧ Upload photos</button>
+        <button type="button" onclick="openAlbumModal('${albumId}'); hideContextMenu()">✎ Edit / Share access</button>
+        <button type="button" class="danger" onclick="deleteAlbum('${albumId}'); hideContextMenu()">🗑 Delete album</button>
+    `;
+    showContextMenu(e.clientX, e.clientY);
+}
+
+function renderAlbumDetail() {
+    const alb = getAlbumById(state.activeAlbumId);
+    if (!alb) { navigateTo("Albums"); return; }
+    const count = getAlbumPhotoCount(alb);
+    const sharedNames = (alb.sharedWith || []).map(uid => state.users.find(u => u.id === uid)?.name).filter(Boolean);
+
+    document.getElementById("albumHero").innerHTML = `
+        <img src="${alb.cover || FALLBACK_IMG}" alt="${alb.title}" onerror="this.src='${FALLBACK_IMG}'">
+        <div class="album-hero-info">
+            <span class="cat-pill" style="${catPillStyle(alb.category)}">${alb.category}</span>
+            <h2>${alb.title}</h2>
+            <p>${alb.desc || "No description provided."}</p>
+            <div class="album-hero-meta">${count} photos · ${alb.date} · Owner: ${alb.owner}${sharedNames.length ? ` · Shared with: ${sharedNames.join(", ")}` : ""}</div>
+            <div class="buttons">
+                <button class="btn" type="button" onclick="openAlbumModal('${alb.id}')">✎ Edit / Share</button>
+                <button class="btn danger-outline" type="button" onclick="deleteAlbum('${alb.id}')">🗑 Delete</button>
+            </div>
+        </div>
+    `;
+
+    const q = document.getElementById("detailPhotoSearch").value || state.globalSearch;
+    const yr = document.getElementById("detailYearFilter").value;
+    const mine = document.getElementById("detailMineToggle").checked;
+    const sort = document.getElementById("detailSort").value;
+
+    let photos = state.photos.filter(p => {
+        if (p.albumId !== alb.id) return false;
+        if (yr !== "All" && p.year !== yr) return false;
+        if (mine && (!currentUser || p.uploaderId !== currentUser.uid)) return false;
+        if (!matchesPhotoSearch(p, q)) return false;
+        return true;
+    });
+    if (sort === "oldest") photos = [...photos].reverse();
+
+    document.getElementById("detailPhotoCount").textContent = `${count} photos`;
+    renderPhotoCollection("detailPhotosContainer", photos, state.detailViewMode);
+    syncSelectionUI("detail", photos);
+}
+
+function renderPhotoTagBar() {
+    const bar = document.getElementById("photoTagBar");
+    if (!bar) return;
+    const counts = {};
+    state.photos.forEach(p => (p.tags || []).forEach(t => { const nt = normalizeTag(t); if (nt) counts[nt] = (counts[nt] || 0) + 1; }));
+    const topTags = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([tag, count]) => ({ tag, count }));
+    const currentQ = document.getElementById("photoSearchInput").value.trim().toLowerCase();
+
+    bar.innerHTML = `<span class="tag-filter-label">Tags:</span>
+        <button type="button" class="tag-filter-pill ${!currentQ ? "active" : ""}" onclick="document.getElementById('photoSearchInput').value=''; renderPhotosPage();">All</button>` +
+        topTags.map(item => `<button type="button" class="tag-filter-pill ${currentQ === item.tag ? "active" : ""}" onclick="searchByTag('${item.tag}')">${item.tag} <span style="opacity:0.7;">(${item.count})</span></button>`).join("");
+}
+
+function renderPhotosPage() {
+    const albSel = document.getElementById("photoAlbumFilter");
+    const prevAlb = albSel.value || "All";
+    albSel.innerHTML = `<option value="All">All albums</option>` + state.albums.map(a => `<option value="${a.id}">${a.title}</option>`).join("");
+    albSel.value = prevAlb;
+
+    const catSel = document.getElementById("photoCatFilter");
+    const prevCat = catSel.value || "All";
+    catSel.innerHTML = `<option value="All">All categories</option>` + state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+    catSel.value = prevCat;
+
+    const q = document.getElementById("photoSearchInput").value || state.globalSearch;
+    const albFilter = albSel.value;
+    const catFilter = catSel.value;
+    const yrFilter = document.getElementById("photoYearFilter").value;
+    const mine = document.getElementById("photoMineToggle").checked;
+    const sort = document.getElementById("photoSort").value;
+
+    let list = state.photos.filter(p => {
+        const alb = getAlbumById(p.albumId);
+        if (albFilter !== "All" && p.albumId !== albFilter) return false;
+        if (catFilter !== "All" && (!alb || alb.category !== catFilter)) return false;
+        if (yrFilter !== "All" && p.year !== yrFilter) return false;
+        if (mine && (!currentUser || p.uploaderId !== currentUser.uid)) return false;
+        if (!matchesPhotoSearch(p, q)) return false;
+        return true;
+    });
+    if (sort === "oldest") list = [...list].reverse();
+
+    document.getElementById("photoTotalLabel").textContent = `${list.length.toLocaleString()} photos`;
+    renderPhotoTagBar();
+    renderPhotoCollection("allPhotosContainer", list, state.photoViewMode);
+    syncSelectionUI("all", list);
+}
+
+function renderPhotoCollection(containerId, photos, mode) {
+    const container = document.getElementById(containerId);
+    if (!photos.length) { container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);">No photos match your filter.</div>`; return; }
+    const listIds = JSON.stringify(photos.map(x => x.id));
+    if (mode === "grid") {
+        container.innerHTML = `<div class="photo-grid">${photos.map(p => photoCardHTML(p, photos, true)).join("")}</div>`;
+    } else {
+        container.innerHTML = `<div class="panel" style="padding:0;overflow:hidden;"><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:40px;"></th><th>Photo</th><th>Album</th><th>Uploaded by</th><th>Date</th><th>Size</th><th style="width:44px;"></th></tr></thead><tbody>${photos.map(p => {
+            const alb = getAlbumById(p.albumId);
+            const isSel = state.selectedPhotoIds.has(p.id);
+            return `<tr onclick='openLightbox("${p.id}", ${listIds})'>
+                <td onclick="togglePhotoSelect(event, '${p.id}')"><span class="check-circle ${isSel ? "checked" : ""}">${isSel ? "✓" : ""}</span></td>
+                <td><div style="display:flex;align-items:center;gap:11px;"><img class="table-thumb" src="${p.url || FALLBACK_IMG}" alt="" onerror="this.src='${FALLBACK_IMG}'"><strong>${p.title}</strong></div></td>
+                <td style="color:var(--muted);">${alb ? alb.title : "—"}</td>
+                <td><div class="user-cell"><div class="avatar">${initialsOf(p.uploader)}</div><span>${p.uploader}</span></div></td>
+                <td style="white-space:nowrap;">${p.date}</td>
+                <td style="white-space:nowrap;">${p.size}</td>
+                <td onclick='openPhotoRowMenu(event, "${p.id}", ${listIds})'><button type="button" class="link-btn" style="color:var(--muted);font-size:16px;">⋮</button></td>
+            </tr>`;
+        }).join("")}</tbody></table></div></div>`;
+    }
+}
+
+function photoCardHTML(p, listRef, selectable = false) {
+    const alb = getAlbumById(p.albumId);
+    const isSel = state.selectedPhotoIds.has(p.id);
+    const listIds = JSON.stringify(listRef.map(x => x.id));
+    const tagsHtml = (p.tags || []).slice(0, 3).map(t => {
+        const nt = normalizeTag(t);
+        return `<button type="button" class="tag-mini" onclick="event.stopPropagation(); searchByTag('${nt}')">${nt}</button>`;
+    }).join("");
+    return `
+        <div class="photo-card ${isSel ? "selected" : ""}" onclick='openLightbox("${p.id}", ${listIds})'>
+            ${selectable ? `<button type="button" class="photo-select-dot check-circle ${isSel ? "checked" : ""}" onclick="togglePhotoSelect(event, '${p.id}')">${isSel ? "✓" : ""}</button>` : ""}
+            <img src="${p.url || FALLBACK_IMG}" alt="${p.title}" onerror="this.src='${FALLBACK_IMG}'">
+            <div class="details"><strong>${p.title}</strong><p>${alb ? alb.title : "Uncategorised"}</p><small>${p.date}</small>${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}</div>
+        </div>
+    `;
+}
+
+function openPhotoRowMenu(e, photoId, listIds) {
+    e.stopPropagation();
+    document.getElementById("contextMenu").innerHTML = `
+        <button type="button" onclick='openLightbox("${photoId}", ${JSON.stringify(listIds)}); hideContextMenu()'>View details</button>
+        <button type="button" class="danger" onclick="deleteSinglePhoto('${photoId}'); hideContextMenu()">🗑 Delete photo</button>
+    `;
+    showContextMenu(e.clientX, e.clientY);
+}
+function togglePhotoSelect(e, id) { e.stopPropagation(); state.selectedPhotoIds.has(id) ? state.selectedPhotoIds.delete(id) : state.selectedPhotoIds.add(id); renderAll(); }
+function toggleSelectAll(mode) {
+    const photos = mode === "detail" ? state.photos.filter(p => p.albumId === state.activeAlbumId) : state.photos;
+    const allSelected = photos.length > 0 && photos.every(p => state.selectedPhotoIds.has(p.id));
+    if (allSelected) state.selectedPhotoIds.clear();
+    else photos.forEach(p => state.selectedPhotoIds.add(p.id));
+    renderAll();
+}
+function syncSelectionUI(mode, photos) {
+    const allSelected = photos.length > 0 && photos.every(p => state.selectedPhotoIds.has(p.id));
+    const circle = document.getElementById(mode === "detail" ? "detailSelectAllCircle" : "allSelectAllCircle");
+    const bulk = document.getElementById(mode === "detail" ? "detailBulkBar" : "allBulkBar");
+    circle.classList.toggle("checked", allSelected); circle.textContent = allSelected ? "✓" : "";
+    bulk.style.display = state.selectedPhotoIds.size > 0 ? "flex" : "none";
+}
+async function deleteSelectedPhotos() {
+    const ids = Array.from(state.selectedPhotoIds);
+    if (!ids.length) return;
+    if (!confirm(`Delete ${ids.length} selected photo(s) from Firestore?`)) return;
+    for (const id of ids) { await deleteDoc(doc(db, "photos", id)); state.selectedPhotoIds.delete(id); }
+    await logActivity(`deleted ${ids.length} selected photo(s)`);
+    showToast(`Deleted ${ids.length} photo(s).`);
+}
+
+function renderCategories() {
+    const q = (document.getElementById("catSearchInput").value || state.globalSearch).toLowerCase();
+    const list = state.categories.filter(c => !q || `${c.name} ${c.desc}`.toLowerCase().includes(q));
+    document.getElementById("catCardsGrid").innerHTML = list.length ? list.map(c => {
+        const catAlbums = state.albums.filter(a => a.category === c.name);
+        const catPhotos = state.photos.filter(p => getAlbumById(p.albumId)?.category === c.name);
+        const latest = catAlbums[0]?.date || c.latest || "—";
+        return `
+            <article class="cat-card">
+                <button class="card-kebab" type="button" onclick="openCatMenu(event, '${c.id}')">⋮</button>
+                <div class="cat-card-head"><div class="cat-icon-box" style="background:${c.color}18;color:${c.color};">${c.icon}</div><div><h4>${c.name}</h4><p>${c.desc}</p></div></div>
+                <div class="cat-stats-box"><div><small>ALBUMS</small><strong>${catAlbums.length}</strong></div><div><small>PHOTOS</small><strong>${catPhotos.length}</strong></div><div><small>LATEST</small><strong>${latest}</strong></div></div>
+                <button class="cat-view-link" type="button" onclick="jumpToCategory('${c.name}')">View albums →</button>
+            </article>
+        `;
+    }).join("") : `<div class="empty-state">No categories found.</div>`;
+
+    document.getElementById("catDonutSub").textContent = `Share of all ${state.photos.length.toLocaleString()} photos`;
+    document.getElementById("catSummaryAlbums").textContent = state.albums.length.toLocaleString();
+    document.getElementById("catSummaryPhotos").textContent = state.photos.length.toLocaleString();
+    renderDonut("catPageDonut", "catDonutTotal", "catPageLegend",
+        state.categories.map(c => ({ name: c.name, color: c.color, value: state.photos.filter(p => getAlbumById(p.albumId)?.category === c.name).length }))
+    );
+}
+function openCatMenu(e, catId) {
+    e.stopPropagation();
+    document.getElementById("contextMenu").innerHTML = `
+        <button type="button" onclick="openCategoryModal('${catId}'); hideContextMenu()">✎ Edit category</button>
+        <button type="button" class="danger" onclick="deleteCategory('${catId}'); hideContextMenu()">🗑 Delete category</button>
+    `;
+    showContextMenu(e.clientX, e.clientY);
+}
+async function deleteCategory(id) {
+    if (state.categories.length <= 1) return showToast("At least one category is required.");
+    const c = state.categories.find(x => x.id === id);
+    if (!c || !confirm(`Delete category "${c.name}"?`)) return;
+    await deleteDoc(doc(db, "categories", id));
+    await logActivity(`deleted category "${c.name}"`);
+    showToast(`Deleted category "${c.name}".`);
+}
+
+function renderUsers() {
+    const total = state.users.length;
+    const active = state.users.filter(u => u.status === "Active").length;
+    const admins = state.users.filter(u => u.role === "Administrator").length;
+    const contribs = state.users.filter(u => u.role === "Contributor").length;
+    const inactive = state.users.filter(u => u.status === "Inactive").length;
+
+    document.getElementById("userStatsRow").innerHTML = `
+        <article class="stat"><div class="stat-icon red">👥</div><div><label>Total users</label><h2>${total}</h2><small>${active} active</small></div></article>
+        <article class="stat"><div class="stat-icon blue">👤</div><div><label>Administrators</label><h2>${admins}</h2><small>Full access</small></div></article>
+        <article class="stat"><div class="stat-icon sky">👤+</div><div><label>Contributors</label><h2>${contribs}</h2><small>Upload &amp; manage own</small></div></article>
+        <article class="stat"><div class="stat-icon gold">👤×</div><div><label>Inactive</label><h2>${inactive}</h2><small>Can't sign in</small></div></article>
+    `;
+
+    const q = (document.getElementById("userSearchInput").value || state.globalSearch).toLowerCase();
+    const roleF = document.getElementById("userRoleFilter").value;
+    const statusF = document.getElementById("userStatusFilter").value;
+    const sort = document.getElementById("userSort").value;
+
+    const usersWithCounts = state.users.map(u => ({
+        ...u,
+        albumCount: state.albums.filter(a => a.ownerId === u.id).length,
+        photoCount: state.photos.filter(p => p.uploaderId === u.id).length
+    }));
+
+    let list = usersWithCounts.filter(u => {
+        if (roleF !== "All" && u.role !== roleF) return false;
+        if (statusF !== "All" && u.status !== statusF) return false;
+        if (q && !`${u.name} ${u.email} ${u.dept}`.toLowerCase().includes(q)) return false;
+        return true;
+    });
+    if (sort === "az") list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    else if (sort === "za") list.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
+    else if (sort === "photos") list.sort((a, b) => b.photoCount - a.photoCount);
+
+    document.getElementById("usersTableBody").innerHTML = list.length ? list.map(u => {
+        const isYou = currentUser && u.id === currentUser.uid;
+        return `
+        <tr>
+            <td><div class="user-cell"><div class="avatar">${initialsOf(u.name)}</div><div><strong>${u.name}</strong>${isYou ? `<span class="you-tag">You</span>` : ""}<small>${u.email}</small></div></div></td>
+            <td>${u.dept || "—"}</td>
+            <td><span class="role-pill role-${u.role}">${u.role}</span></td>
+            <td><button type="button" class="status-pill ${u.status === "Active" ? "status-active" : "status-inactive"}" onclick="toggleUserStatus('${u.id}')">${u.status}</button></td>
+            <td>${u.albumCount}</td>
+            <td>${u.photoCount}</td>
+            <td>${u.lastSignIn || "—"}</td>
+            <td><button type="button" class="link-btn" style="color:var(--muted);font-size:16px;" onclick="openUserMenu(event, '${u.id}')">⋮</button></td>
+        </tr>`;
+    }).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No users found.</td></tr>`;
+}
+
+async function toggleUserStatus(id) {
+    if (currentUser && id === currentUser.uid) return showToast("You cannot deactivate your own active session.");
+    const u = state.users.find(x => x.id === id);
+    if (!u) return;
+    const nextStatus = u.status === "Active" ? "Inactive" : "Active";
+    await updateDoc(doc(db, "users", id), { status: nextStatus });
+    await logActivity(`set ${u.name} status to ${nextStatus}`);
+    showToast(`${u.name} is now ${nextStatus}.`);
+}
+function openUserMenu(e, userId) {
+    e.stopPropagation();
+    const u = state.users.find(x => x.id === userId);
+    if (!u) return;
+    const isYou = currentUser && userId === currentUser.uid;
+    document.getElementById("contextMenu").innerHTML = `
+        <button type="button" onclick="toggleUserStatus('${u.id}'); hideContextMenu()">Toggle Active/Inactive</button>
+        <button type="button" onclick="cycleUserRole('${u.id}'); hideContextMenu()">Switch Role</button>
+        ${!isYou ? `<button type="button" class="danger" onclick="deleteUser('${u.id}'); hideContextMenu()">Remove User Profile</button>` : ""}
+    `;
+    showContextMenu(e.clientX, e.clientY);
+}
+async function cycleUserRole(id) {
+    const roles = ["Contributor", "Editor", "Viewer", "Administrator"];
+    const u = state.users.find(x => x.id === id);
+    if (!u) return;
+    const nextRole = roles[(roles.indexOf(u.role) + 1) % roles.length];
+    await updateDoc(doc(db, "users", id), { role: nextRole });
+    await logActivity(`changed ${u.name}'s role to ${nextRole}`);
+    showToast(`${u.name} is now ${nextRole}.`);
+}
+async function deleteUser(id) {
+    const u = state.users.find(x => x.id === id);
+    if (!u || !confirm(`Remove ${u.name}'s Firestore user record?`)) return;
+    await deleteDoc(doc(db, "users", id));
+    await logActivity(`removed user ${u.name}`);
+    showToast(`Removed ${u.name}.`);
+}
+
+function getReportFilteredPhotos() {
+    const fromVal = document.getElementById("reportFrom").value || "2000-01-01";
+    const toVal = document.getElementById("reportTo").value || "2099-12-31";
+    return state.photos.filter(p => { const d = p.isoDate || "2025-06-30"; return d >= fromVal && d <= toVal; });
+}
+function buildMonthlySeries(photos, fromStr) {
+    const map = {};
+    photos.forEach(p => { const ym = (p.isoDate || "2025-06-30").slice(0, 7); map[ym] = (map[ym] || 0) + 1; });
+    const keys = Object.keys(map).sort();
+    if (!keys.length) return [{ key: (fromStr || "2025-01").slice(0, 7), label: (fromStr || "2025-01").slice(0, 7), count: 0 }];
+    const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return keys.map(k => { const [y, m] = k.split("-"); return { key: k, label: `${monthNames[parseInt(m, 10) - 1] || m} ${y}`, count: map[k] }; });
+}
+function buildSmoothSvgPath(points) {
+    if (!points.length) return "";
+    if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i === 0 ? i : i - 1], p1 = points[i], p2 = points[i + 1], p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6, cp1y = Math.min(200, Math.max(0, p1.y + (p2.y - p0.y) / 6));
+        const cp2x = p2.x - (p3.x - p1.x) / 6, cp2y = Math.min(200, Math.max(0, p2.y - (p3.y - p1.y) / 6));
+        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    return d;
+}
+
+function renderReportsAndAnalytics() {
+    const fromFull = document.getElementById("reportFrom").value || "2024-07-01";
+    const toFull = document.getElementById("reportTo").value || "2026-12-31";
+    const filteredPhotos = getReportFilteredPhotos();
+    const albumIdsInPeriod = new Set(filteredPhotos.map(p => p.albumId));
+    const contributorIds = new Set(filteredPhotos.map(p => p.uploaderId || p.uploader));
+    const totalBytes = filteredPhotos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+
+    document.getElementById("repPhotosCount").textContent = filteredPhotos.length.toLocaleString();
+    document.getElementById("repAlbumsCount").textContent = albumIdsInPeriod.size.toLocaleString();
+    document.getElementById("repContribCount").textContent = contributorIds.size.toLocaleString();
+    document.getElementById("repUploadSize").textContent = formatStorageSize(totalBytes);
+    document.getElementById("repTrendSub").textContent = `${filteredPhotos.length.toLocaleString()} photos · ${fromFull} — ${toFull}`;
+
+    const series = buildMonthlySeries(filteredPhotos, fromFull);
+    const maxVal = Math.ceil(Math.max(4, ...series.map(s => s.count)) / 4) * 4;
+    document.getElementById("repYAxis").innerHTML = [maxVal, maxVal * 0.75, maxVal * 0.5, maxVal * 0.25, 0].map(v => `<span>${v}</span>`).join("");
+
+    const plot = document.getElementById("repTrendPlot");
+    if (state.reportChartMode === "line") {
+        plot.className = "line-plot";
+        const n = series.length;
+        const pts = series.map((pt, i) => {
+            const xPct = n === 1 ? 50 : (i / (n - 1)) * 90 + 5;
+            const yPct = Math.min(100, (pt.count / maxVal) * 100);
+            return { xPct, yPct, x: xPct * 10, y: 200 - yPct * 2, label: pt.label, count: pt.count };
+        });
+        plot.innerHTML = `
+            <div class="line-gridlines"><div></div><div></div><div></div><div></div><div></div></div>
+            <svg class="line-svg" viewBox="0 0 1000 200" preserveAspectRatio="none">
+                <path d="${buildSmoothSvgPath(pts)}" fill="none" stroke="#df2029" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+            </svg>
+            ${pts.map(p => `<div class="line-dot" style="left:${p.xPct}%;bottom:${p.yPct}%;" data-val="${p.label}: ${p.count} photos"></div>`).join("")}
+            <div class="line-xlabels">${pts.map(p => `<span style="left:${p.xPct}%;">${p.label}</span>`).join("")}</div>
+        `;
+    } else {
+        plot.className = "plot dashed";
+        plot.innerHTML = series.map(pt => `<div class="bar-col"><div class="bar" style="height:${Math.min(100, (pt.count / maxVal) * 100)}%" data-val="${pt.label}: ${pt.count} photos"></div><label>${pt.label}</label></div>`).join("");
+    }
+
+    renderDonut("repDonut", "repDonutTotal", "repLegend",
+        state.categories.map(c => ({ name: c.name, color: c.color, value: state.albums.filter(a => a.category === c.name && albumIdsInPeriod.has(a.id)).length }))
+    );
+
+    const albumCounts = state.albums.map(a => ({ ...a, uploads: filteredPhotos.filter(p => p.albumId === a.id).length })).filter(a => a.uploads > 0).sort((a, b) => b.uploads - a.uploads).slice(0, 5);
+    document.getElementById("repTopAlbumsBody").innerHTML = albumCounts.length ? albumCounts.map((a, idx) => `
+        <tr class="rank-row" onclick="navigateTo('AlbumDetail', '${a.id}')">
+            <td style="color:var(--muted);">${idx + 1}</td>
+            <td><div class="album-mini"><img src="${a.cover || FALLBACK_IMG}" alt="" onerror="this.src='${FALLBACK_IMG}'"><div><strong>${a.title}</strong><small>${a.category}</small></div></div></td>
+            <td style="text-align:right;font-weight:700;">${a.uploads}</td>
+        </tr>
+    `).join("") : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No uploads in this date range.</td></tr>`;
+
+    const contribMap = {};
+    filteredPhotos.forEach(p => {
+        const key = p.uploaderId || p.uploader || "unknown";
+        if (!contribMap[key]) {
+            const u = state.users.find(x => x.id === key);
+            contribMap[key] = { name: p.uploader || u?.name || "Contributor", dept: u?.dept || "Resource Centre", albums: new Set(), uploads: 0 };
+        }
+        contribMap[key].uploads++; contribMap[key].albums.add(p.albumId);
+    });
+    const topContrib = Object.values(contribMap).sort((a, b) => b.uploads - a.uploads).slice(0, 5);
+    document.getElementById("repTopContribBody").innerHTML = topContrib.length ? topContrib.map((c, idx) => `
+        <tr class="rank-row" onclick="navigateTo('Users')">
+            <td style="color:var(--muted);">${idx + 1}</td>
+            <td><div class="user-cell"><div class="avatar">${initialsOf(c.name)}</div><div><strong>${c.name}</strong><small>${c.dept}</small></div></div></td>
+            <td style="text-align:right;color:var(--muted);">${c.albums.size}</td>
+            <td style="text-align:right;font-weight:700;">${c.uploads}</td>
+        </tr>
+    `).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No contributors in this date range.</td></tr>`;
+}
+
+function renderActivityAndNotifs() {
+    document.getElementById("fullActivityList").innerHTML = state.activities.map(a => `
+        <div class="activity"><div class="activity-avatar">${a.initials || initialsOf(a.user)}</div><div><p><strong>${a.user}</strong> ${a.action}</p><small>${formatActivityTime(a.createdAt)}</small></div></div>
+    `).join("") || `<div style="color:var(--muted);font-size:13px;">No activities recorded yet.</div>`;
+
+    const unread = state.notifications.filter(n => n.unread).length;
+    const badge = document.getElementById("notifBadge");
+    badge.textContent = unread; badge.classList.toggle("hidden", unread === 0);
+    document.getElementById("notifList").innerHTML = state.notifications.map(n => `<div class="notif-item ${n.unread ? "unread" : ""}" onclick="readNotification(${n.id})"><p>${n.text}</p><small>${n.time}</small></div>`).join("");
+}
+function readNotification(id) { const n = state.notifications.find(x => x.id === id); if (n) n.unread = false; renderActivityAndNotifs(); }
+
+function renderAll() {
+    renderDashboard(); renderAlbums();
+    if (state.currentPage === "AlbumDetail") renderAlbumDetail();
+    renderPhotosPage(); renderCategories(); renderUsers();
+    renderReportsAndAnalytics(); renderActivityAndNotifs();
+}
+
+// ============================================================================
+// 6. LIGHTBOX & FIRESTORE MUTATIONS
+// ============================================================================
+function openLightbox(photoId, idList) {
+    state.lightboxList = Array.isArray(idList) && idList.length ? idList : state.photos.map(p => p.id);
+    state.lightboxIndex = Math.max(0, state.lightboxList.indexOf(photoId));
+    renderLightbox(); openModal("lightboxModal");
+}
+function renderLightbox() {
+    const photo = state.photos.find(p => p.id === state.lightboxList[state.lightboxIndex]);
+    if (!photo) { closeModal("lightboxModal"); return; }
+    const alb = getAlbumById(photo.albumId);
+    document.getElementById("lbImg").src = photo.url || FALLBACK_IMG;
+    document.getElementById("lbCounter").textContent = `${state.lightboxIndex + 1}/${state.lightboxList.length}`;
+    document.getElementById("lbTitle").textContent = photo.title;
+    document.getElementById("lbDesc").textContent = photo.desc || "";
+    document.getElementById("lbAvatar").textContent = initialsOf(photo.uploader);
+    document.getElementById("lbUploader").textContent = photo.uploader;
+    document.getElementById("lbUploadedAt").textContent = `Uploaded ${photo.uploadedAt}`;
+    const catTag = alb ? `<span class="cat-pill" style="${catPillStyle(alb.category)}">${alb.category}</span>` : "";
+    document.getElementById("lbTags").innerHTML = catTag + (photo.tags || []).map(t => `<button type="button" class="tag-chip clickable" onclick="searchByTag('${normalizeTag(t)}')">${normalizeTag(t)}</button>`).join("");
+    document.getElementById("lbMeta").innerHTML = `
+        <span>Album</span><span>${alb ? alb.title : "—"}</span>
+        <span>Dimensions</span><span>${photo.dims || "—"}</span>
+        <span>File size</span><span>${photo.size || "—"}</span>
+        <span>Format</span><span>${photo.format || "JPEG"}</span>
+        <span>Date taken</span><span>${photo.dateTaken || "—"}</span>
+        <span>Location</span><span>${photo.location || "—"}</span>
+    `;
+}
+
+document.getElementById("lbPrevBtn").addEventListener("click", () => { state.lightboxIndex = (state.lightboxIndex - 1 + state.lightboxList.length) % state.lightboxList.length; renderLightbox(); });
+document.getElementById("lbNextBtn").addEventListener("click", () => { state.lightboxIndex = (state.lightboxIndex + 1) % state.lightboxList.length; renderLightbox(); });
+document.getElementById("lbDownloadBtn").addEventListener("click", () => {
+    const photo = state.photos.find(p => p.id === state.lightboxList[state.lightboxIndex]);
+    if (!photo) return;
+    const a = document.createElement("a"); a.href = photo.url; a.download = `${photo.title.replace(/\s+/g, "_")}.jpg`; a.target = "_blank"; a.click();
+    showToast(`Downloading "${photo.title}"...`);
+});
+document.getElementById("lbCoverBtn").addEventListener("click", async () => {
+    const photo = state.photos.find(p => p.id === state.lightboxList[state.lightboxIndex]);
+    const alb = photo ? getAlbumById(photo.albumId) : null;
+    if (!alb) return;
+    await updateDoc(doc(db, "albums", alb.id), { cover: photo.url });
+    await logActivity(`set "${photo.title}" as cover for "${alb.title}"`);
+    showToast(`Cover updated for "${alb.title}".`);
+});
+document.getElementById("lbEditBtn").addEventListener("click", () => {
+    const photo = state.photos.find(p => p.id === state.lightboxList[state.lightboxIndex]);
+    if (!photo) return;
+    document.getElementById("editPhotoTitle").value = photo.title;
+    document.getElementById("editPhotoDesc").value = photo.desc || "";
+    document.getElementById("editPhotoLocation").value = photo.location || "";
+    document.getElementById("editPhotoTags").value = (photo.tags || []).join(", ");
+    openModal("editPhotoModal");
+});
+document.getElementById("editPhotoForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const photo = state.photos.find(p => p.id === state.lightboxList[state.lightboxIndex]);
+    if (!photo) return;
+    const btn = document.getElementById("editPhotoSubmitBtn");
+    btn.disabled = true; btn.textContent = "Saving...";
+    try {
+        const title = document.getElementById("editPhotoTitle").value.trim();
+        const desc = document.getElementById("editPhotoDesc").value.trim();
+        const location = document.getElementById("editPhotoLocation").value.trim();
+        const rawTags = document.getElementById("editPhotoTags").value.trim();
+        const tags = rawTags ? Array.from(new Set(rawTags.split(",").map(normalizeTag).filter(Boolean))) : [];
+        await updateDoc(doc(db, "photos", photo.id), { title, desc, location, tags });
+        await logActivity(`edited photo details "${title}"`);
+        closeModal("editPhotoModal"); showToast("Photo details updated in Firestore!");
+    } finally { btn.disabled = false; btn.textContent = "Save"; }
+});
+document.getElementById("lbDeleteBtn").addEventListener("click", () => deleteSinglePhoto(state.lightboxList[state.lightboxIndex]));
+
+async function deleteSinglePhoto(id) {
+    const photo = state.photos.find(p => p.id === id);
+    if (!photo || !confirm(`Delete "${photo.title}" permanently from Firestore?`)) return;
+    await deleteDoc(doc(db, "photos", id));
+    await logActivity(`deleted photo "${photo.title}"`);
+    state.lightboxList = state.lightboxList.filter(x => x !== id);
+    if (state.lightboxList.length === 0) closeModal("lightboxModal");
+    else if (document.getElementById("lightboxModal").classList.contains("show")) {
+        state.lightboxIndex = Math.min(state.lightboxIndex, state.lightboxList.length - 1);
+        renderLightbox();
+    }
+    showToast(`Deleted "${photo.title}".`);
+}
+
+function openAlbumModal(albumId = null) {
+    state.editingAlbumId = albumId;
+    state.pendingCoverFile = null;
+    state.pendingCoverPreviewUrl = "";
+    const catSel = document.getElementById("albumCategoryInput");
+    catSel.innerHTML = state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+    document.getElementById("albumInitPhotosField").style.display = albumId ? "none" : "block";
+
+    const alb = albumId ? getAlbumById(albumId) : null;
+    const sharedSet = new Set(alb?.sharedWith || []);
+    const contributors = state.users.filter(u => u.id !== currentUser?.uid && u.status === "Active");
+    document.getElementById("albumShareList").innerHTML = contributors.length
+        ? contributors.map(u => `<label class="share-check-item"><input type="checkbox" value="${u.id}" ${sharedSet.has(u.id) ? "checked" : ""}><span>${u.name} <small style="color:var(--muted);">(${u.role})</small></span></label>`).join("")
+        : `<small style="color:var(--muted);">No other active users registered yet.</small>`;
+
+    if (alb) {
+        document.getElementById("albumModalTitle").textContent = "Edit album";
+        document.getElementById("albumModalSub").textContent = "Update album details, cover, and contributor upload access.";
+        document.getElementById("albumSubmitBtn").textContent = "Save changes";
+        document.getElementById("albumNameInput").value = alb.title;
+        document.getElementById("albumDescInput").value = alb.desc || "";
+        document.getElementById("albumDateInput").value = alb.isoDate || new Date().toISOString().slice(0, 10);
+        catSel.value = alb.category;
+        document.getElementById("albumCoverPreview").innerHTML = `<img src="${alb.cover || FALLBACK_IMG}" alt="">`;
+    } else {
+        document.getElementById("albumModalTitle").textContent = "Create album";
+        document.getElementById("albumModalSub").textContent = "Set up an album and grant contributor upload access.";
+        document.getElementById("albumSubmitBtn").textContent = "Create album";
+        document.getElementById("albumForm").reset();
+        document.getElementById("albumDateInput").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("albumCoverPreview").innerHTML = "No cover yet";
+    }
+    openModal("albumModal");
+}
+
+document.getElementById("albumCoverInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    state.pendingCoverFile = file;
+    state.pendingCoverPreviewUrl = URL.createObjectURL(file);
+    document.getElementById("albumCoverPreview").innerHTML = `<img src="${state.pendingCoverPreviewUrl}" alt="Cover preview">`;
+});
+
+document.getElementById("albumForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = document.getElementById("albumNameInput").value.trim();
+    const desc = document.getElementById("albumDescInput").value.trim();
+    const category = document.getElementById("albumCategoryInput").value;
+    const rawDate = document.getElementById("albumDateInput").value || new Date().toISOString().slice(0, 10);
+    const formattedDate = new Date(rawDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    const sharedWith = Array.from(document.querySelectorAll("#albumShareList input:checked")).map(cb => cb.value);
+    if (!title || !currentUser) return;
+
+    const btn = document.getElementById("albumSubmitBtn");
+    btn.disabled = true; btn.textContent = "Saving...";
+    try {
+        let compressedCover = null;
+        if (state.pendingCoverFile) compressedCover = (await compressImageToDataUrl(state.pendingCoverFile, 900)).dataUrl;
+        if (state.editingAlbumId) {
+            const updates = { title, desc, category, sharedWith, isoDate: rawDate, date: formattedDate, year: rawDate.slice(0, 4) };
+            if (compressedCover) updates.cover = compressedCover;
+            await updateDoc(doc(db, "albums", state.editingAlbumId), updates);
+            await logActivity(`updated album "${title}"`);
+            showToast(`Updated "${title}".`);
+        } else {
+            const initFiles = Array.from(document.getElementById("albumInitPhotosInput").files || []);
+            const albRef = await addDoc(collection(db, "albums"), {
+                title, desc, category, ownerId: currentUser.uid, owner: currentUser.name, sharedWith,
+                isoDate: rawDate, date: formattedDate, year: rawDate.slice(0, 4),
+                cover: compressedCover || FALLBACK_IMG, createdAt: serverTimestamp()
+            });
+            await logActivity(`created album "${title}" (${category})`);
+            if (initFiles.length) await uploadFileListToAlbum(albRef.id, initFiles, [normalizeTag(category)], desc, !compressedCover);
+            showToast(`Album "${title}" saved to Firestore!`);
+        }
+        closeModal("albumModal");
+    } catch (err) {
+        showToast("Error saving album: " + err.message);
+    } finally { btn.disabled = false; btn.textContent = state.editingAlbumId ? "Save changes" : "Create album"; }
+});
+
+async function deleteAlbum(albumId) {
+    const alb = getAlbumById(albumId);
+    if (!alb) return;
+    const albPhotos = state.photos.filter(p => p.albumId === albumId);
+    if (!confirm(`Delete "${alb.title}" and all ${albPhotos.length} photo(s) inside it?`)) return;
+    for (const p of albPhotos) await deleteDoc(doc(db, "photos", p.id));
+    await deleteDoc(doc(db, "albums", albumId));
+    await logActivity(`deleted album "${alb.title}"`);
+    showToast(`Deleted album "${alb.title}".`);
+    if (state.currentPage === "AlbumDetail") navigateTo("Albums");
+}
+
+function openUploadModal(preselectAlbumId = null) {
+    if (!state.albums.length) return showToast("Create an album first before uploading photos.");
+    const sel = document.getElementById("uploadAlbumSelect");
+    sel.innerHTML = state.albums.map(a => `<option value="${a.id}">${a.title}</option>`).join("");
+    if (preselectAlbumId) sel.value = preselectAlbumId;
+    state.queuedUploadFiles = [];
+    document.getElementById("uploadQueueLabel").textContent = "You can add more files at any time";
+    openModal("uploadModal");
+}
+
+const dropzone = document.getElementById("uploadDropzone");
+dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+dropzone.addEventListener("drop", e => { e.preventDefault(); dropzone.classList.remove("dragover"); queueFiles(e.dataTransfer.files); });
+document.getElementById("photoFileInput").addEventListener("change", e => queueFiles(e.target.files));
+
+function queueFiles(files) {
+    const valid = Array.from(files || []).filter(f => f.type.startsWith("image/") && f.size <= 15 * 1024 * 1024).slice(0, 50);
+    state.queuedUploadFiles.push(...valid);
+    document.getElementById("uploadQueueLabel").textContent = state.queuedUploadFiles.length ? `${state.queuedUploadFiles.length} photo(s) ready to upload` : "You can add more files at any time";
+}
+
+async function uploadFileListToAlbum(albumId, files, tags, desc, setCoverIfFallback = true) {
+    const alb = getAlbumById(albumId);
+    const now = new Date();
+    const isoDate = now.toISOString().slice(0, 10);
+    const displayDate = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    const uploadedAt = `${displayDate}, ${now.toTimeString().slice(0, 5)}`;
+
+    let firstUrl = null;
+    for (const file of files) {
+        const { dataUrl, width, height, sizeBytes } = await compressImageToDataUrl(file, 1000);
+        if (!firstUrl) firstUrl = dataUrl;
+        await addDoc(collection(db, "photos"), {
+            albumId, title: file.name.replace(/\.[^/.]+$/, ""),
+            desc: desc || `${alb ? alb.title : "Photo"} — uploaded by ${currentUser.name}.`,
+            tags, uploaderId: currentUser.uid, uploader: currentUser.name, uploadedAt,
+            isoDate, date: displayDate, year: isoDate.slice(0, 4),
+            dims: `${width} x ${height}px`, sizeBytes, size: `${(sizeBytes / 1024).toFixed(0)} KB`,
+            format: "JPEG", dateTaken: displayDate, location: "Rawang HQ", url: dataUrl, createdAt: serverTimestamp()
+        });
+    }
+    if (setCoverIfFallback && firstUrl && (!alb || alb.cover === FALLBACK_IMG)) {
+        await updateDoc(doc(db, "albums", albumId), { cover: firstUrl });
+    }
+    await logActivity(`uploaded ${files.length} photo(s) to "${alb ? alb.title : "album"}"`);
+}
+
+document.getElementById("uploadPhotoForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!state.queuedUploadFiles.length) return showToast("Please drop or choose at least one image.");
+    const albumId = document.getElementById("uploadAlbumSelect").value;
+    const rawTags = document.getElementById("photoTagsInput").value.trim();
+    const desc = document.getElementById("photoDescInput").value.trim();
+    const tags = rawTags ? Array.from(new Set(rawTags.split(",").map(normalizeTag).filter(Boolean))) : [`#${new Date().getFullYear()}`];
+
+    const btn = document.getElementById("uploadSubmitBtn");
+    btn.disabled = true; btn.textContent = "Uploading...";
+    try {
+        await uploadFileListToAlbum(albumId, state.queuedUploadFiles, tags, desc, true);
+        const count = state.queuedUploadFiles.length;
+        state.queuedUploadFiles = [];
+        e.target.reset(); closeModal("uploadModal");
+        const thisYear = new Date().toISOString().slice(0, 4);
+        if (state.chartYear !== thisYear) { state.chartYear = thisYear; document.getElementById("chartYearSelect").value = thisYear; }
+        showToast(`Uploaded ${count} photo(s) to Firestore!`);
+    } catch (err) {
+        showToast("Upload failed: " + err.message);
+    } finally { btn.disabled = false; btn.textContent = "⇧ Upload"; }
+});
+
+let pickedCatIcon = "📁", pickedCatColor = "#df2029";
+function syncCategoryPreview() {
+    document.getElementById("catPreviewName").textContent = document.getElementById("catNameInput").value.trim() || "Category name";
+    document.getElementById("catPreviewDesc").textContent = document.getElementById("catDescInput").value.trim() || "Short description";
+    const iconBox = document.getElementById("catPreviewIcon");
+    iconBox.textContent = pickedCatIcon; iconBox.style.background = `${pickedCatColor}1a`; iconBox.style.color = pickedCatColor;
+}
+function renderCatPickers() {
+    document.getElementById("catIconPicker").innerHTML = CAT_ICONS.map(ic => `<button type="button" class="icon-choice ${pickedCatIcon === ic ? "active" : ""}" onclick="pickCatIcon('${ic}')">${ic}</button>`).join("");
+    document.getElementById("catColorPicker").innerHTML = CAT_COLORS.map(col => `<button type="button" class="color-choice ${pickedCatColor === col ? "active" : ""}" style="background:${col}" onclick="pickCatColor('${col}')"></button>`).join("");
+    syncCategoryPreview();
+}
+function pickCatIcon(ic) { pickedCatIcon = ic; renderCatPickers(); }
+function pickCatColor(col) { pickedCatColor = col; renderCatPickers(); }
+document.getElementById("catNameInput").addEventListener("input", syncCategoryPreview);
+document.getElementById("catDescInput").addEventListener("input", syncCategoryPreview);
+
+function openCategoryModal(catId = null) {
+    state.editingCatId = catId;
+    if (catId) {
+        const c = state.categories.find(x => x.id === catId);
+        document.getElementById("catModalTitle").textContent = "Edit category";
+        document.getElementById("catSubmitBtn").textContent = "Save category";
+        document.getElementById("catNameInput").value = c.name;
+        document.getElementById("catDescInput").value = c.desc;
+        pickedCatIcon = c.icon; pickedCatColor = c.color;
+    } else {
+        document.getElementById("catModalTitle").textContent = "New category";
+        document.getElementById("catSubmitBtn").textContent = "Create category";
+        document.getElementById("categoryForm").reset();
+        pickedCatIcon = "📁"; pickedCatColor = "#df2029";
+    }
+    renderCatPickers(); openModal("categoryModal");
+}
+document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("catNameInput").value.trim();
+    const desc = document.getElementById("catDescInput").value.trim() || "Custom album category.";
+    if (!name) return;
+    const btn = document.getElementById("catSubmitBtn");
+    btn.disabled = true;
+    try {
+        if (state.editingCatId) {
+            const c = state.categories.find(x => x.id === state.editingCatId);
+            const oldName = c.name;
+            await updateDoc(doc(db, "categories", state.editingCatId), { name, desc, icon: pickedCatIcon, color: pickedCatColor });
+            if (oldName !== name) {
+                const batch = writeBatch(db);
+                state.albums.filter(a => a.category === oldName).forEach(a => batch.update(doc(db, "albums", a.id), { category: name }));
+                await batch.commit();
+            }
+            await logActivity(`updated category "${name}"`);
+            showToast(`Updated category "${name}".`);
+        } else {
+            await addDoc(collection(db, "categories"), { name, desc, icon: pickedCatIcon, color: pickedCatColor, latest: "Today" });
+            await logActivity(`created category "${name}"`);
+            showToast(`Category "${name}" created.`);
+        }
+        closeModal("categoryModal");
+    } finally { btn.disabled = false; }
+});
+
+document.getElementById("newUserRole").addEventListener("change", e => { document.getElementById("roleHelperText").textContent = ROLE_HINTS[e.target.value] || ""; });
+document.getElementById("addUserForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("newUserName").value.trim();
+    const email = document.getElementById("newUserEmail").value.trim();
+    const dept = document.getElementById("newUserDept").value.trim();
+    const role = document.getElementById("newUserRole").value;
+    const status = document.getElementById("newUserStatus").value;
+    const pass = document.getElementById("newUserPass").value;
+    if (!name || !email || !dept || !pass) return;
+
+    const btn = document.getElementById("addUserSubmitBtn");
+    btn.disabled = true; btn.textContent = "Creating...";
+    try {
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        await setDoc(doc(db, "users", cred.user.uid), {
+            name, email, dept, role, status, lastSignIn: "Never", createdAt: serverTimestamp()
+        });
+        await signOut(secondaryAuth);
+        await logActivity(`added user ${name} (${role})`);
+        e.target.reset(); closeModal("userModal");
+        showToast(`Created account for ${name} (${role}).`);
+    } catch (err) {
+        showToast("Error: " + friendlyAuthError(err));
+    } finally { btn.disabled = false; btn.textContent = "Add user"; }
+});
+
+// ============================================================================
+// 7. TOOLBARS, REPORTS, EXPORTS, LOGOUT
+// ============================================================================
+["albumSearchInput","albumYearFilter","albumSort","albumMineToggle"].forEach(id => { document.getElementById(id).addEventListener("input", renderAlbums); document.getElementById(id).addEventListener("change", renderAlbums); });
+["detailPhotoSearch","detailYearFilter","detailSort","detailMineToggle"].forEach(id => { document.getElementById(id).addEventListener("input", renderAlbumDetail); document.getElementById(id).addEventListener("change", renderAlbumDetail); });
+["photoSearchInput","photoAlbumFilter","photoCatFilter","photoYearFilter","photoSort","photoMineToggle"].forEach(id => { document.getElementById(id).addEventListener("input", renderPhotosPage); document.getElementById(id).addEventListener("change", renderPhotosPage); });
+document.getElementById("catSearchInput").addEventListener("input", renderCategories);
+["userSearchInput","userRoleFilter","userStatusFilter","userSort"].forEach(id => { document.getElementById(id).addEventListener("input", renderUsers); document.getElementById(id).addEventListener("change", renderUsers); });
+
+document.getElementById("albumGridBtn").onclick = () => { state.albumViewMode = "grid"; syncViewBtns("album", "grid"); renderAlbums(); };
+document.getElementById("albumListBtn").onclick = () => { state.albumViewMode = "list"; syncViewBtns("album", "list"); renderAlbums(); };
+document.getElementById("photoGridBtn").onclick = () => { state.photoViewMode = "grid"; syncViewBtns("photo", "grid"); renderPhotosPage(); };
+document.getElementById("photoListBtn").onclick = () => { state.photoViewMode = "list"; syncViewBtns("photo", "list"); renderPhotosPage(); };
+document.getElementById("detailGridBtn").onclick = () => { state.detailViewMode = "grid"; syncViewBtns("detail", "grid"); renderAlbumDetail(); };
+document.getElementById("detailListBtn").onclick = () => { state.detailViewMode = "list"; syncViewBtns("detail", "list"); renderAlbumDetail(); };
+function syncViewBtns(prefix, mode) { document.getElementById(`${prefix}GridBtn`).classList.toggle("active", mode === "grid"); document.getElementById(`${prefix}ListBtn`).classList.toggle("active", mode === "list"); }
+
+document.getElementById("chartYearSelect").addEventListener("change", e => { state.chartYear = e.target.value; renderDashboard(); });
+document.getElementById("reportPeriod").addEventListener("change", e => {
+    const v = e.target.value, f = document.getElementById("reportFrom"), t = document.getElementById("reportTo");
+    if (v === "all") { f.value = "2024-07-01"; t.value = "2026-12-31"; }
+    else if (v === "2026") { f.value = "2026-01-01"; t.value = "2026-12-31"; }
+    else if (v === "2025") { f.value = "2025-01-01"; t.value = "2025-12-31"; }
+    else if (v === "2024") { f.value = "2024-01-01"; t.value = "2024-12-31"; }
+    renderReportsAndAnalytics();
+});
+document.getElementById("reportFrom").addEventListener("change", () => { document.getElementById("reportPeriod").value = "custom"; renderReportsAndAnalytics(); });
+document.getElementById("reportTo").addEventListener("change", () => { document.getElementById("reportPeriod").value = "custom"; renderReportsAndAnalytics(); });
+document.getElementById("repLineBtn").addEventListener("click", () => { state.reportChartMode = "line"; document.getElementById("repLineBtn").classList.add("active"); document.getElementById("repBarBtn").classList.remove("active"); renderReportsAndAnalytics(); });
+document.getElementById("repBarBtn").addEventListener("click", () => { state.reportChartMode = "bar"; document.getElementById("repBarBtn").classList.add("active"); document.getElementById("repLineBtn").classList.remove("active"); renderReportsAndAnalytics(); });
+
+const searchInput = document.getElementById("searchInput");
+const searchClear = document.getElementById("searchClear");
+searchInput.addEventListener("input", e => { state.globalSearch = e.target.value; searchClear.classList.toggle("visible", state.globalSearch.length > 0); renderAll(); });
+searchClear.addEventListener("click", () => { searchInput.value = ""; state.globalSearch = ""; searchClear.classList.remove("visible"); renderAll(); });
+
+document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); searchInput.focus(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); document.getElementById("menuToggle").click(); }
+    if (e.key === "Escape") { closeDropdowns(); hideContextMenu(); closeMobileDrawer(); document.querySelectorAll(".modal-backdrop.show").forEach(m => m.classList.remove("show")); }
+    if (document.getElementById("lightboxModal").classList.contains("show")) {
+        if (e.key === "ArrowLeft") document.getElementById("lbPrevBtn").click();
+        if (e.key === "ArrowRight") document.getElementById("lbNextBtn").click();
+    }
+});
+
+function downloadCSV(filename, rows) {
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = filename; a.click();
+    showToast(`Exported ${filename}`);
+}
+function exportAlbumsCSV() { downloadCSV("perodua-albums.csv", [["Title","Category","Owner","Date","Photos"], ...getFilteredAlbums().map(a => [a.title, a.category, a.owner, a.date, getAlbumPhotoCount(a)])]); }
+function exportUsersCSV() { downloadCSV("perodua-users.csv", [["Name","Email","Department","Role","Status","Last Sign-In"], ...state.users.map(u => [u.name, u.email, u.dept, u.role, u.status, u.lastSignIn || ""])]); }
+function exportPhotoDetailsCSV() {
+    downloadCSV("perodua-photo-details.csv", [
+        ["Title","Album","Category","Uploader","Date Taken","Dimensions","Size","Location","Tags"],
+        ...getReportFilteredPhotos().map(p => { const alb = getAlbumById(p.albumId); return [p.title, alb ? alb.title : "", alb ? alb.category : "", p.uploader, p.dateTaken, p.dims, p.size, p.location, (p.tags || []).join(" ")]; })
+    ]);
+}
+function exportReportCSV() {
+    const series = buildMonthlySeries(getReportFilteredPhotos(), document.getElementById("reportFrom").value);
+    downloadCSV("perodua-analytics-report.csv", [["Month","Photos Uploaded"], ...series.map(s => [s.label, s.count]), [], ["Album","Category","Owner","Total Photos"], ...state.albums.map(a => [a.title, a.category, a.owner, getAlbumPhotoCount(a)])]);
+}
+
+function showContextMenu(x, y) {
+    const menu = document.getElementById("contextMenu"); menu.classList.add("show");
+    menu.style.left = `${Math.min(x, window.innerWidth - 180)}px`;
+    menu.style.top = `${Math.min(y, window.innerHeight - 150)}px`;
+}
+function hideContextMenu() { document.getElementById("contextMenu").classList.remove("show"); }
+
+const notifDropdown = document.getElementById("notifDropdown");
+const profileDropdown = document.getElementById("profileDropdown");
+function closeDropdowns() { notifDropdown.classList.remove("show"); profileDropdown.classList.remove("show"); }
+document.getElementById("notificationButton").addEventListener("click", e => { e.stopPropagation(); const open = !notifDropdown.classList.contains("show"); closeDropdowns(); if (open) notifDropdown.classList.add("show"); });
+document.getElementById("profileMenuBtn").addEventListener("click", e => { e.stopPropagation(); const open = !profileDropdown.classList.contains("show"); closeDropdowns(); if (open) profileDropdown.classList.add("show"); });
+document.getElementById("markReadBtn").addEventListener("click", () => { state.notifications.forEach(n => n.unread = false); renderActivityAndNotifs(); showToast("All notifications marked as read."); });
+document.addEventListener("click", e => { if (!e.target.closest(".righttop")) closeDropdowns(); if (!e.target.closest("#contextMenu")) hideContextMenu(); });
+document.querySelectorAll(".modal-backdrop").forEach(b => b.addEventListener("click", e => { if (e.target === b) b.classList.remove("show"); }));
+
+document.getElementById("firebaseStatusBtn").addEventListener("click", () => showToast("Connected live to Cloud Firestore (Spark Plan)."));
+document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const portalTitle = document.getElementById("setSiteName").value.trim() || "PERODUA Resource Centre";
+    const storageLimitGB = Math.max(0.5, Number(document.getElementById("setStorageLimit").value) || 1);
+    await setDoc(doc(db, "settings", "gallery"), { portalTitle, storageLimitGB, updatedAt: serverTimestamp() });
+    await logActivity("updated gallery settings"); showToast("Settings saved to Firestore.");
+});
+document.getElementById("reseedBtn").addEventListener("click", async () => { if (currentUser) await seedDatabaseIfEmpty(currentUser.uid, currentUser.name); });
+document.getElementById("logoutBtn").addEventListener("click", e => { e.preventDefault(); openModal("logoutModal"); });
+document.getElementById("dropdownLogoutBtn").addEventListener("click", () => { closeDropdowns(); openModal("logoutModal"); });
+document.getElementById("confirmLogoutBtn").addEventListener("click", async () => { closeModal("logoutModal"); await signOut(auth); showToast("Signed out."); });
+
+Object.assign(window, {
+    openModal, closeModal, navigateTo, jumpToCategory,
+    setAlbumTab, openAlbumMenu, openAlbumModal, deleteAlbum,
+    openUploadModal, openLightbox, openPhotoRowMenu, togglePhotoSelect, toggleSelectAll, deleteSelectedPhotos,
+    deleteSinglePhoto, searchByTag, renderPhotosPage,
+    openCategoryModal, openCatMenu, deleteCategory, pickCatIcon, pickCatColor,
+    toggleUserStatus, openUserMenu, cycleUserRole, deleteUser,
+    readNotification, closeDropdowns, hideContextMenu,
+    exportAlbumsCSV, exportUsersCSV, exportPhotoDetailsCSV, exportReportCSV
+});
+
+renderBreadcrumb();
+async function protectAdminDashboard(user) {
+    const userRef = doc(db, "users", user.uid);
+    const profileSnap = await getDoc(userRef);
+
+    if (!profileSnap.exists()) {
+        await signOut(auth);
+        window.location.replace("index.html");
+        return false;
+    }
+
+    const profile = profileSnap.data();
+
+    if (
+        profile.role !== "Administrator" ||
+        profile.status !== "Active"
+    ) {
+        await signOut(auth);
+        window.location.replace("index.html");
+        return false;
+    }
+
+    return true;
+}
+
+onAuthStateChanged(auth, async user => {
+    if (!user) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    const allowed = await protectAdminDashboard(user);
+
+    if (!allowed) return;
+
+    // Load Admin dashboard data here
+    // Example:
+    // loadDashboard();
+});
+
+document.getElementById("logoutBtn")?.addEventListener("click", logoutUser);
+
+async function logoutUser() {
+    try {
+        await signOut(auth);
+        window.location.replace("login.html");
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Unable to sign out. Please try again.");
+    }
+}
+
+</script>
+
+</body>
+</html>
+
